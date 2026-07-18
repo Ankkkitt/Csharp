@@ -1,0 +1,431 @@
+<style>
+  :root{
+    --bg:#EFF2F5;--surface:#FFFFFF;--surface-2:#E9EEF2;--code-bg:#0F1622;--code-text:#d6dee8;
+    --text:#0E1620;--heading:#060B12;--muted:#54626E;--border:#D6DDE4;
+    --accent:#0C8A84;--accent-strong:#0A716C;--accent-soft:rgba(12,138,132,.10);--accent-line:rgba(12,138,132,.28);
+    --kw:#c586c0;--str:#7ec699;--type:#4ec9b0;--num:#d19a66;--cmt:#6a7a8c;
+    --shadow:0 1px 2px rgba(14,22,32,.04),0 12px 34px -18px rgba(14,22,32,.22);
+    --mono:ui-monospace,"Cascadia Code","SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#0A0E15;--surface:#10161F;--surface-2:#161E2A;--code-bg:#060A11;--code-text:#cdd6e3;
+    --text:#DCE3EB;--heading:#F2F6FA;--muted:#8A97A5;--border:#1F2937;
+    --accent:#2AD3C9;--accent-strong:#46E0D6;--accent-soft:rgba(42,211,201,.12);--accent-line:rgba(42,211,201,.30);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -20px rgba(0,0,0,.7);}}
+  :root[data-theme="light"]{--bg:#EFF2F5;--surface:#FFFFFF;--surface-2:#E9EEF2;--code-bg:#0F1622;--code-text:#d6dee8;--text:#0E1620;--heading:#060B12;--muted:#54626E;--border:#D6DDE4;--accent:#0C8A84;--accent-strong:#0A716C;--accent-soft:rgba(12,138,132,.10);--accent-line:rgba(12,138,132,.28);--shadow:0 1px 2px rgba(14,22,32,.04),0 12px 34px -18px rgba(14,22,32,.22);}
+  :root[data-theme="dark"]{--bg:#0A0E15;--surface:#10161F;--surface-2:#161E2A;--code-bg:#060A11;--code-text:#cdd6e3;--text:#DCE3EB;--heading:#F2F6FA;--muted:#8A97A5;--border:#1F2937;--accent:#2AD3C9;--accent-strong:#46E0D6;--accent-soft:rgba(42,211,201,.12);--accent-line:rgba(42,211,201,.30);--shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -20px rgba(0,0,0,.7);}
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+  a{color:var(--accent);text-decoration:none;}
+  h1,h2,h3,h4{color:var(--heading);letter-spacing:-.02em;text-wrap:balance;}
+  code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:5px;color:var(--heading);}
+  pre{background:var(--code-bg);color:var(--code-text);border-radius:11px;padding:15px 17px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.6;margin:12px 0;border:1px solid rgba(255,255,255,.05);}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit;}
+  .k{color:var(--kw);} .s{color:var(--str);} .t{color:var(--type);} .n{color:var(--num);} .c{color:var(--cmt);font-style:italic;}
+  ::selection{background:var(--accent);color:var(--surface);}
+
+  header.top{position:sticky;top:0;z-index:60;backdrop-filter:saturate(1.4) blur(10px);background:color-mix(in srgb,var(--bg) 85%,transparent);border-bottom:1px solid var(--border);}
+  .top-inner{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:14px;}
+  .top .logo{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--heading);white-space:nowrap;}
+  .top .logo span{color:var(--accent);}
+  .search{flex:1;max-width:440px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px 12px;}
+  .search input{border:none;background:none;outline:none;color:var(--text);font-family:var(--sans);font-size:14px;width:100%;}
+  .search svg{width:15px;height:15px;color:var(--muted);flex:none;}
+  .count{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;margin-left:auto;}
+  .theme-toggle{border:1px solid var(--border);background:var(--surface);color:var(--muted);width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:14px;display:grid;place-items:center;flex:none;}
+  .theme-toggle:hover{color:var(--heading);border-color:var(--accent-line);}
+  @media (max-width:620px){.count{display:none;}.top .logo span+*{display:none;}}
+
+  .shell{max-width:1180px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:230px 1fr;gap:38px;align-items:start;}
+  @media (max-width:900px){.shell{grid-template-columns:1fr;}}
+  nav.toc{position:sticky;top:70px;align-self:start;padding:26px 0;max-height:calc(100vh - 80px);overflow-y:auto;}
+  @media (max-width:900px){nav.toc{display:none;}}
+  nav.toc .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;}
+  nav.toc ol{list-style:none;margin:0;padding:0;counter-reset:t;}
+  nav.toc li{counter-increment:t;}
+  nav.toc a{display:block;padding:5px 0 5px 26px;font-size:13.5px;color:var(--muted);border-left:2px solid transparent;position:relative;transition:color .15s,border-color .15s;}
+  nav.toc a::before{content:counter(t,decimal-leading-zero);position:absolute;left:0;font-family:var(--mono);font-size:10.5px;color:var(--accent);opacity:.7;top:7px;}
+  nav.toc a:hover{color:var(--heading);border-left-color:var(--accent-line);}
+
+  main.content{padding:30px 0 60px;min-width:0;}
+  .hero-c{margin-bottom:30px;}
+  .hero-c .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;}
+  .hero-c h1{font-size:clamp(26px,4vw,38px);margin:0 0 10px;font-weight:800;}
+  .hero-c p{color:var(--muted);margin:0;max-width:65ch;}
+
+  .topic{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow);scroll-margin-top:72px;}
+  .topic h3{margin:0 0 4px;font-size:19px;display:flex;align-items:baseline;gap:10px;}
+  .topic h3 .idx{font-family:var(--mono);font-size:13px;color:var(--accent);}
+  .topic .q{font-style:italic;color:var(--muted);font-size:14px;margin:0 0 14px;border-left:2px solid var(--accent-line);padding-left:12px;}
+  .topic p{margin:10px 0;}
+  .ans{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:10px;padding:12px 15px;margin:14px 0;font-size:14.5px;}
+  .ans b{color:var(--heading);}
+  .topic ul{margin:10px 0;padding-left:20px;}
+  .topic li{margin:5px 0;font-size:14.5px;}
+  .gotcha{display:flex;gap:10px;background:var(--surface-2);border-radius:10px;padding:11px 14px;margin:14px 0;font-size:13.8px;}
+  .gotcha .ic{color:var(--accent);flex:none;font-weight:700;}
+  table.mini{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;}
+  table.mini th,table.mini td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top;}
+  table.mini th{font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+  table.mini td code{white-space:nowrap;}
+  .noresult{text-align:center;color:var(--muted);padding:40px;display:none;}
+
+  footer{border-top:1px solid var(--border);padding:24px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:20px;}
+</style>
+
+<header class="top">
+  <div class="top-inner">
+    <span class="logo">C#<span>.</span>cheatsheet</span>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search" type="text" placeholder="Search topics… (e.g. async, boxing, LINQ)" autocomplete="off">
+    </div>
+    <span class="count" id="count"></span>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">◐</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="toc">
+    <p class="lbl">Topics</p>
+    <ol id="tocList"></ol>
+  </nav>
+
+  <main class="content">
+    <div class="hero-c">
+      <p class="eyebrow">Interview Reference · C# &amp; .NET Fundamentals</p>
+      <h1>C# Fundamentals — answered</h1>
+      <p>Interview-ready answers to every question in your C# track: a crisp one-liner you can say out loud, the reasoning, a code example, and the gotcha interviewers probe. Search or use the sidebar to jump around.</p>
+    </div>
+    <div id="topics"></div>
+    <div class="noresult" id="noresult">No topics match your search.</div>
+  </main>
+</div>
+
+<footer>C# Fundamentals cheat-sheet · built for Ankit Upadhyay · explain, don't memorize</footer>
+
+<script>
+  const T = [
+    {
+      id:"value-ref", title:"Value vs Reference types",
+      q:"What's the difference between a value type and a reference type?",
+      html:`
+      <div class="ans"><b>Say this:</b> "A value type holds the data itself; a reference type holds a reference (pointer) to data on the heap. Assigning a value type copies the data; assigning a reference type copies the reference — so both variables point to the same object."</div>
+      <table class="mini"><tr><th>Value types</th><th>Reference types</th></tr>
+      <tr><td><code>int, bool, char, double, decimal, struct, enum, DateTime</code></td><td><code>class, string, array, object, delegate, interface</code></td></tr>
+      <tr><td>Stored inline / on the stack*</td><td>Reference on stack, object on the heap</td></tr>
+      <tr><td>Copied by value</td><td>Copied by reference</td></tr></table>
+      <pre><code><span class="k">struct</span> <span class="t">PointS</span> { <span class="k">public int</span> X; }
+<span class="k">class</span> <span class="t">PointC</span> { <span class="k">public int</span> X; }
+
+<span class="k">var</span> a = <span class="k">new</span> <span class="t">PointS</span>{ X=<span class="n">1</span> }; <span class="k">var</span> b = a; b.X = <span class="n">9</span>;
+<span class="c">// a.X == 1  (copy)</span>
+
+<span class="k">var</span> c = <span class="k">new</span> <span class="t">PointC</span>{ X=<span class="n">1</span> }; <span class="k">var</span> d = c; d.X = <span class="n">9</span>;
+<span class="c">// c.X == 9  (same object)</span></code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>*Nuance: a value type that's a <b>field inside a class</b> lives on the heap with that object. "Value types are always on the stack" is technically wrong — say "stored inline / by value" instead.</span></div>`
+    },
+    {
+      id:"boxing", title:"Boxing & Unboxing",
+      q:"What is boxing/unboxing and why is it costly?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Boxing wraps a value type in an object on the heap so it can be treated as a reference type; unboxing extracts it back. It's costly because it allocates on the heap, adds GC pressure, and requires a type check on the way out."</div>
+      <pre><code><span class="k">int</span> i = <span class="n">42</span>;
+<span class="k">object</span> o = i;        <span class="c">// boxing  (heap allocation)</span>
+<span class="k">int</span> j = (<span class="k">int</span>)o;      <span class="c">// unboxing (cast back)</span></code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>Avoid it with <b>generics</b> — <code>List&lt;int&gt;</code> stores ints directly, while the old <code>ArrayList</code> boxed every element. This is the main reason generics were introduced.</span></div>`
+    },
+    {
+      id:"string-sb", title:"String immutability & StringBuilder",
+      q:"string vs StringBuilder — when does it matter?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Strings are immutable — every modification creates a new string object. In a loop that concatenates many times, that's a lot of garbage. <code>StringBuilder</code> uses a mutable internal buffer, so it's far more efficient for repeated modification."</div>
+      <pre><code><span class="c">// BAD: creates a new string every iteration</span>
+<span class="k">string</span> s = <span class="s">""</span>;
+<span class="k">for</span> (<span class="k">int</span> i=<span class="n">0</span>; i&lt;<span class="n">10000</span>; i++) s += i;
+
+<span class="c">// GOOD: one buffer</span>
+<span class="k">var</span> sb = <span class="k">new</span> <span class="t">StringBuilder</span>();
+<span class="k">for</span> (<span class="k">int</span> i=<span class="n">0</span>; i&lt;<span class="n">10000</span>; i++) sb.Append(i);
+<span class="k">string</span> result = sb.ToString();</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>For a few concatenations, plain <code>+</code> or string interpolation is fine (and the compiler optimizes it). Use StringBuilder when concatenating <b>in a loop / unknown count</b>.</span></div>`
+    },
+    {
+      id:"const-readonly", title:"const vs readonly vs static",
+      q:"Difference between const, readonly and static?",
+      html:`
+      <table class="mini"><tr><th></th><th>const</th><th>readonly</th><th>static</th></tr>
+      <tr><td>Set when?</td><td>Compile time (at declaration)</td><td>Runtime (declaration or constructor)</td><td>n/a</td></tr>
+      <tr><td>Belongs to</td><td>Type (implicitly static)</td><td>Instance (or static readonly)</td><td>Type, not instance</td></tr>
+      <tr><td>Can use runtime values?</td><td>No</td><td>Yes</td><td>—</td></tr></table>
+      <pre><code><span class="k">public const int</span> MaxItems = <span class="n">100</span>;          <span class="c">// baked into callers</span>
+<span class="k">public readonly</span> <span class="t">DateTime</span> Created;         <span class="c">// set in ctor</span>
+<span class="k">public static int</span> Count;                   <span class="c">// shared across instances</span></code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span><code>const</code> values are <b>compiled into the referencing assembly</b>. If a library changes a public const, callers must recompile to see the new value — a subtle versioning trap. Use <code>static readonly</code> for public constants that might change.</span></div>`
+    },
+    {
+      id:"access", title:"Access modifiers",
+      q:"What are the access modifiers in C#?",
+      html:`
+      <table class="mini"><tr><th>Modifier</th><th>Accessible from</th></tr>
+      <tr><td><code>public</code></td><td>Anywhere</td></tr>
+      <tr><td><code>private</code></td><td>Same class only (default for members)</td></tr>
+      <tr><td><code>protected</code></td><td>Same class + derived classes</td></tr>
+      <tr><td><code>internal</code></td><td>Same assembly (default for top-level types)</td></tr>
+      <tr><td><code>protected internal</code></td><td>Same assembly OR derived classes</td></tr>
+      <tr><td><code>private protected</code></td><td>Derived classes within the same assembly</td></tr></table>`
+    },
+    {
+      id:"abstract-interface", title:"Abstract class vs Interface",
+      q:"abstract class vs interface — when do you use each?",
+      html:`
+      <div class="ans"><b>Say this:</b> "An abstract class is a partially-implemented base that shares code and state — use it for an 'is-a' relationship. An interface is a pure contract with no state — use it to give unrelated types a shared capability. A class can implement many interfaces but inherit only one class."</div>
+      <table class="mini"><tr><th>Abstract class</th><th>Interface</th></tr>
+      <tr><td>Can have implementation, fields, constructors</td><td>Contract only (C# 8+ allows default methods)</td></tr>
+      <tr><td>Single inheritance</td><td>Multiple implementation</td></tr>
+      <tr><td>Can hold state</td><td>No instance state</td></tr>
+      <tr><td>"is-a" (a Dog is an Animal)</td><td>"can-do" (IComparable, IDisposable)</td></tr></table>
+      <pre><code><span class="k">abstract class</span> <span class="t">Animal</span> {
+  <span class="k">public abstract</span> <span class="k">string</span> Sound();   <span class="c">// must override</span>
+  <span class="k">public void</span> Breathe() => Console.WriteLine(<span class="s">"..."</span>); <span class="c">// shared</span>
+}
+<span class="k">interface</span> <span class="t">IComparable</span>&lt;T&gt; { <span class="k">int</span> CompareTo(T other); }</code></pre>`
+    },
+    {
+      id:"override", title:"Overloading vs Overriding (virtual/override/new)",
+      q:"Method overloading vs overriding? virtual vs new?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Overloading is same method name with different parameters, resolved at compile time (static polymorphism). Overriding is a derived class replacing a <code>virtual</code>/<code>abstract</code> base method, resolved at runtime (dynamic polymorphism). <code>new</code> hides the base method instead of overriding it — it isn't polymorphic."</div>
+      <pre><code><span class="k">class</span> <span class="t">Base</span> { <span class="k">public virtual void</span> Go() => Print(<span class="s">"Base"</span>); }
+<span class="k">class</span> <span class="t">Over</span> : <span class="t">Base</span> { <span class="k">public override void</span> Go() => Print(<span class="s">"Over"</span>); }
+<span class="k">class</span> <span class="t">Hide</span> : <span class="t">Base</span> { <span class="k">public new void</span> Go() => Print(<span class="s">"Hide"</span>); }
+
+<span class="t">Base</span> a = <span class="k">new</span> <span class="t">Over</span>(); a.Go();  <span class="c">// "Over"  → override wins</span>
+<span class="t">Base</span> b = <span class="k">new</span> <span class="t">Hide</span>(); b.Go();  <span class="c">// "Base"  → new only hides</span></code></pre>`
+    },
+    {
+      id:"delegates", title:"Delegates & Events",
+      q:"What is a delegate? How do events use them?",
+      html:`
+      <div class="ans"><b>Say this:</b> "A delegate is a type-safe function pointer — it holds a reference to a method. <code>Func</code>, <code>Action</code>, and <code>Predicate</code> are built-in generic delegates. An event is a wrapper over a delegate that only the declaring class can raise, giving safe publish/subscribe."</div>
+      <ul>
+        <li><code>Action&lt;T&gt;</code> — takes args, returns <b>void</b></li>
+        <li><code>Func&lt;T,TResult&gt;</code> — takes args, <b>returns</b> a value</li>
+        <li><code>Predicate&lt;T&gt;</code> — takes one arg, returns <b>bool</b></li>
+      </ul>
+      <pre><code><span class="t">Func</span>&lt;<span class="k">int</span>,<span class="k">int</span>&gt; square = x => x * x;      <span class="c">// returns int</span>
+<span class="t">Action</span>&lt;<span class="k">string</span>&gt; log = msg => Print(msg);      <span class="c">// void</span>
+<span class="t">Predicate</span>&lt;<span class="k">int</span>&gt; isEven = n => n % <span class="n">2</span> == <span class="n">0</span>;   <span class="c">// bool</span>
+
+<span class="k">public event</span> <span class="t">EventHandler</span> OrderPlaced;         <span class="c">// pub/sub</span>
+OrderPlaced?.Invoke(<span class="k">this</span>, <span class="t">EventArgs</span>.Empty);</code></pre>`
+    },
+    {
+      id:"lambda-ext", title:"Lambdas & Extension methods",
+      q:"What are lambdas and extension methods?",
+      html:`
+      <div class="ans"><b>Say this:</b> "A lambda is an inline anonymous function (<code>x =&gt; x*2</code>). An extension method is a static method whose first parameter is marked <code>this</code>, letting you 'add' methods to an existing type without modifying it — that's exactly how LINQ adds <code>Where</code>/<code>Select</code> to <code>IEnumerable</code>."</div>
+      <pre><code><span class="k">public static class</span> <span class="t">StringExtensions</span> {
+  <span class="k">public static bool</span> IsNullOrEmpty(<span class="k">this string</span> s)
+     => <span class="k">string</span>.IsNullOrEmpty(s);
+}
+<span class="c">// usage — looks like an instance method:</span>
+<span class="k">bool</span> empty = name.IsNullOrEmpty();</code></pre>`
+    },
+    {
+      id:"generics", title:"Generics & Constraints",
+      q:"Why generics? What are constraints?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Generics let you write type-safe, reusable code without boxing or casting. Constraints (<code>where T : ...</code>) restrict what T can be so you can safely use its members."</div>
+      <pre><code><span class="k">public class</span> <span class="t">Repository</span>&lt;T&gt; <span class="k">where</span> T : <span class="k">class</span>, <span class="t">IEntity</span>, <span class="k">new</span>() {
+  <span class="k">public</span> T Create() => <span class="k">new</span> T();
+}</code></pre>
+      <table class="mini"><tr><th>Constraint</th><th>Meaning</th></tr>
+      <tr><td><code>where T : class</code></td><td>Reference type</td></tr>
+      <tr><td><code>where T : struct</code></td><td>Value type</td></tr>
+      <tr><td><code>where T : new()</code></td><td>Has a public parameterless constructor</td></tr>
+      <tr><td><code>where T : BaseClass / IInterface</code></td><td>Derives from / implements it</td></tr></table>`
+    },
+    {
+      id:"collections", title:"Collections — which & when",
+      q:"List vs Dictionary vs HashSet vs Queue vs Stack?",
+      html:`
+      <table class="mini"><tr><th>Type</th><th>Use it for</th><th>Lookup</th></tr>
+      <tr><td><code>List&lt;T&gt;</code></td><td>Ordered, index-accessible, dynamic array</td><td>O(n) by value</td></tr>
+      <tr><td><code>Dictionary&lt;K,V&gt;</code></td><td>Key→value lookups</td><td>O(1) avg</td></tr>
+      <tr><td><code>HashSet&lt;T&gt;</code></td><td>Unique items, fast "contains"</td><td>O(1) avg</td></tr>
+      <tr><td><code>Queue&lt;T&gt;</code></td><td>FIFO (first in, first out)</td><td>—</td></tr>
+      <tr><td><code>Stack&lt;T&gt;</code></td><td>LIFO (last in, first out)</td><td>—</td></tr></table>
+      <div class="gotcha"><span class="ic">⚠</span><span>Reach for a <code>Dictionary</code> or <code>HashSet</code> the moment you're doing repeated lookups or de-duplication in a loop — it turns O(n²) into O(n). This is the #1 optimization interviewers look for.</span></div>`
+    },
+    {
+      id:"ienumerable", title:"IEnumerable vs ICollection vs IList vs IQueryable",
+      q:"IEnumerable vs IQueryable — what runs where?",
+      html:`
+      <div class="ans"><b>Say this:</b> "<code>IEnumerable</code> iterates in-memory and executes LINQ with LINQ-to-Objects. <code>IQueryable</code> builds an expression tree that the provider (e.g. EF Core) translates to SQL, so filtering runs <b>on the database</b>. Using IEnumerable too early pulls the whole table into memory first."</div>
+      <ul>
+        <li><b>IEnumerable</b> — forward-only iteration; deferred; in-memory.</li>
+        <li><b>ICollection</b> — adds <code>Count</code>, <code>Add</code>, <code>Remove</code>.</li>
+        <li><b>IList</b> — adds index access <code>list[i]</code>.</li>
+        <li><b>IQueryable</b> — expression tree, executed by a remote provider (DB).</li>
+      </ul>
+      <pre><code><span class="c">// BAD: ToList() first → whole table in memory, then filtered in C#</span>
+<span class="k">var</span> x = db.Orders.ToList().Where(o => o.Total &gt; <span class="n">100</span>);
+
+<span class="c">// GOOD: stays IQueryable → WHERE runs in SQL</span>
+<span class="k">var</span> y = db.Orders.Where(o => o.Total &gt; <span class="n">100</span>).ToList();</code></pre>`
+    },
+    {
+      id:"linq", title:"LINQ & Deferred execution",
+      q:"Explain deferred execution in LINQ.",
+      html:`
+      <div class="ans"><b>Say this:</b> "A LINQ query isn't executed when you define it — only when you enumerate it (foreach, <code>ToList</code>, <code>Count</code>, <code>First</code>). That's deferred/lazy execution. It also means the query captures variables and re-runs every time you enumerate it."</div>
+      <pre><code><span class="k">var</span> nums = <span class="k">new</span> <span class="t">List</span>&lt;<span class="k">int</span>&gt;{ <span class="n">1</span>,<span class="n">2</span>,<span class="n">3</span> };
+<span class="k">var</span> query = nums.Where(n => n &gt; <span class="n">1</span>);   <span class="c">// NOT executed yet</span>
+nums.Add(<span class="n">4</span>);
+<span class="k">foreach</span> (<span class="k">var</span> n <span class="k">in</span> query) Print(n);   <span class="c">// 2, 3, 4  ← sees the added item</span></code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span><b>Multiple enumeration</b> re-runs the whole query (and re-hits the DB). If you'll use results more than once, materialize with <code>.ToList()</code>. Immediate operators: <code>ToList, ToArray, Count, First, Sum</code>.</span></div>`
+    },
+    {
+      id:"exceptions", title:"Exception handling",
+      q:"try/catch/finally, custom exceptions, throw vs throw ex?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Catch specific exceptions before general ones; <code>finally</code> always runs for cleanup. Use <code>throw;</code> (not <code>throw ex;</code>) to preserve the original stack trace. Don't swallow exceptions silently."</div>
+      <pre><code><span class="k">try</span> { risky(); }
+<span class="k">catch</span> (<span class="t">SqlException</span> ex) { log(ex); <span class="k">throw</span>; }   <span class="c">// preserves stack trace</span>
+<span class="k">catch</span> (<span class="t">Exception</span> ex) { log(ex); <span class="k">throw new</span> <span class="t">AppException</span>(<span class="s">"Failed"</span>, ex); }
+<span class="k">finally</span> { cleanup(); }                          <span class="c">// always runs</span>
+
+<span class="k">public class</span> <span class="t">AppException</span> : <span class="t">Exception</span> {
+  <span class="k">public</span> AppException(<span class="k">string</span> m, <span class="t">Exception</span> inner) : <span class="k">base</span>(m, inner) { }
+}</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span><code>throw ex;</code> <b>resets</b> the stack trace to the current line — you lose where it really came from. Always use bare <code>throw;</code> to rethrow.</span></div>`
+    },
+    {
+      id:"idisposable", title:"IDisposable & using",
+      q:"What is IDisposable and the using statement for?",
+      html:`
+      <div class="ans"><b>Say this:</b> "<code>IDisposable.Dispose()</code> deterministically releases unmanaged resources — file handles, DB connections, sockets — that the GC doesn't manage. The <code>using</code> statement guarantees Dispose is called even if an exception is thrown."</div>
+      <pre><code><span class="c">// using ensures Dispose() runs, even on exception</span>
+<span class="k">using</span> (<span class="k">var</span> conn = <span class="k">new</span> <span class="t">SqlConnection</span>(cs)) {
+    conn.Open();
+    <span class="c">// ...</span>
+}  <span class="c">// conn.Dispose() called here</span>
+
+<span class="c">// C# 8 concise form:</span>
+<span class="k">using var</span> file = <span class="t">File</span>.OpenRead(path);</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>The GC handles <b>managed memory</b> automatically; <code>IDisposable</code> is for <b>unmanaged</b> resources it can't see. Forgetting to dispose DB connections is a classic leak that exhausts the connection pool.</span></div>`
+    },
+    {
+      id:"gc", title:"Garbage Collection",
+      q:"How does the GC work? What are generations?",
+      html:`
+      <div class="ans"><b>Say this:</b> "The GC automatically reclaims managed heap memory that's no longer referenced. It's generational: Gen 0 holds short-lived objects and is collected most often and cheaply; survivors are promoted to Gen 1, then Gen 2 for long-lived objects. This makes collection efficient because most objects die young."</div>
+      <ul>
+        <li><b>Gen 0</b> — new, short-lived objects; collected frequently, fast.</li>
+        <li><b>Gen 1</b> — buffer between short and long lived.</li>
+        <li><b>Gen 2</b> — long-lived objects; collected rarely (expensive).</li>
+        <li><b>LOH</b> — Large Object Heap (≥ 85 KB), collected with Gen 2.</li>
+      </ul>
+      <div class="gotcha"><span class="ic">⚠</span><span>Don't call <code>GC.Collect()</code> in normal code — it hurts performance. Use <code>IDisposable</code> for deterministic cleanup of unmanaged resources instead.</span></div>`
+    },
+    {
+      id:"async", title:"async / await, Task vs Thread, deadlocks",
+      q:"What actually happens with async/await? How do deadlocks occur?",
+      html:`
+      <div class="ans"><b>Say this:</b> "<code>async/await</code> lets a method pause at an <code>await</code> and free its thread while waiting on I/O, resuming when the work completes — so the app stays responsive and scalable without blocking threads. A <code>Task</code> represents a future result; a <code>Thread</code> is a heavyweight OS thread. Tasks run on the thread pool."</div>
+      <pre><code><span class="k">public async</span> <span class="t">Task</span>&lt;<span class="k">string</span>&gt; GetAsync() {
+    <span class="k">var</span> data = <span class="k">await</span> httpClient.GetStringAsync(url); <span class="c">// non-blocking</span>
+    <span class="k">return</span> data;
+}</code></pre>
+      <table class="mini"><tr><th>Task</th><th>Thread</th></tr>
+      <tr><td>Abstraction over work (thread-pool)</td><td>Actual OS thread (heavy, ~1MB stack)</td></tr>
+      <tr><td>Composable, awaitable, returns result</td><td>Manual management</td></tr></table>
+      <div class="gotcha"><span class="ic">⚠</span><span><b>Deadlock:</b> calling <code>.Result</code> or <code>.Wait()</code> on an async method from a context that captures a sync-context (classic ASP.NET, WinForms) blocks the thread the continuation needs. Fix: <b>async all the way</b>, and use <code>ConfigureAwait(false)</code> in library code.</span></div>`
+    },
+    {
+      id:"nullable", title:"Nullable types & null operators",
+      q:"Nullable types, ?? and ?. operators?",
+      html:`
+      <div class="ans"><b>Say this:</b> "<code>Nullable&lt;T&gt;</code> (<code>int?</code>) lets a value type hold null. <code>?.</code> is the null-conditional operator (short-circuits to null instead of throwing). <code>??</code> is null-coalescing (provide a fallback). <code>??=</code> assigns only if null."</div>
+      <pre><code><span class="k">int</span>? age = <span class="k">null</span>;
+<span class="k">int</span> safe = age ?? <span class="n">0</span>;              <span class="c">// 0 if null</span>
+<span class="k">int</span>? len = customer?.Name?.Length;   <span class="c">// null if any part is null</span>
+name ??= <span class="s">"Unknown"</span>;                <span class="c">// assign only if name is null</span></code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>C# 8 <b>nullable reference types</b> (<code>string?</code> vs <code>string</code>) are a compile-time feature that warns about possible null dereferences — enabled via <code>&lt;Nullable&gt;enable&lt;/Nullable&gt;</code>.</span></div>`
+    },
+    {
+      id:"modern", title:"Modern C# — records, pattern matching, init",
+      q:"What are records, init, and pattern matching?",
+      html:`
+      <div class="ans"><b>Say this:</b> "<code>record</code> is a reference type built for immutable data with value-based equality and concise syntax. <code>init</code> allows a property to be set only during object initialization. Pattern matching lets you branch on type and shape via <code>switch</code> expressions."</div>
+      <pre><code><span class="k">public record</span> <span class="t">Person</span>(<span class="k">string</span> Name, <span class="k">int</span> Age);  <span class="c">// immutable, value equality</span>
+<span class="k">var</span> p1 = <span class="k">new</span> <span class="t">Person</span>(<span class="s">"Ankit"</span>, <span class="n">25</span>);
+<span class="k">var</span> p2 = p1 <span class="k">with</span> { Age = <span class="n">26</span> };            <span class="c">// non-destructive copy</span>
+
+<span class="k">string</span> label = shape <span class="k">switch</span> {
+    <span class="t">Circle</span> c <span class="k">when</span> c.R &gt; <span class="n">10</span> => <span class="s">"big circle"</span>,
+    <span class="t">Circle</span>      => <span class="s">"circle"</span>,
+    <span class="k">null</span>          => <span class="s">"none"</span>,
+    _             => <span class="s">"other"</span>
+};</code></pre>`
+    },
+    {
+      id:"di", title:"Dependency Injection & lifetimes",
+      q:"What are the 3 DI lifetimes and when do you use each?",
+      html:`
+      <div class="ans"><b>Say this:</b> "DI is inversion of control — a class declares its dependencies (usually via constructor) and the container supplies them, which decouples code and makes it testable. In ASP.NET Core there are three lifetimes: Transient, Scoped, and Singleton."</div>
+      <table class="mini"><tr><th>Lifetime</th><th>Instance created</th><th>Use for</th></tr>
+      <tr><td><code>Transient</code></td><td>Every time it's requested</td><td>Lightweight, stateless services</td></tr>
+      <tr><td><code>Scoped</code></td><td>Once per request (web)</td><td>Per-request state, EF DbContext</td></tr>
+      <tr><td><code>Singleton</code></td><td>Once for app lifetime</td><td>Caches, config, stateless shared</td></tr></table>
+      <pre><code>services.AddTransient&lt;<span class="t">IEmailSender</span>, <span class="t">EmailSender</span>&gt;();
+services.AddScoped&lt;<span class="t">IOrderService</span>, <span class="t">OrderService</span>&gt;();
+services.AddSingleton&lt;<span class="t">ICacheService</span>, <span class="t">CacheService</span>&gt;();
+
+<span class="k">public class</span> <span class="t">OrdersController</span> {
+  <span class="k">private readonly</span> <span class="t">IOrderService</span> _svc;
+  <span class="k">public</span> OrdersController(<span class="t">IOrderService</span> svc) => _svc = svc; <span class="c">// ctor injection</span>
+}</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span><b>Captive dependency:</b> never inject a <code>Scoped</code> (or Transient) service into a <code>Singleton</code> — the singleton captures the first instance and holds it forever, causing stale data / bugs. EF's <code>DbContext</code> is Scoped for exactly this reason.</span></div>`
+    }
+  ];
+
+  // render
+  const host = document.getElementById("topics");
+  const toc = document.getElementById("tocList");
+  T.forEach((t,i)=>{
+    const sec = document.createElement("section");
+    sec.className="topic"; sec.id=t.id;
+    sec.innerHTML = `<h3><span class="idx">${String(i+1).padStart(2,'0')}</span>${t.title}</h3><p class="q">Q: ${t.q}</p>${t.html}`;
+    host.appendChild(sec);
+    const li=document.createElement("li");
+    li.innerHTML=`<a href="#${t.id}">${t.title}</a>`;
+    toc.appendChild(li);
+  });
+
+  // count + search
+  const countEl=document.getElementById("count");
+  const noResult=document.getElementById("noresult");
+  function setCount(n){ countEl.textContent = n+" topic"+(n===1?"":"s"); }
+  setCount(T.length);
+  const search=document.getElementById("search");
+  search.addEventListener("input", ()=>{
+    const q=search.value.trim().toLowerCase();
+    let shown=0;
+    document.querySelectorAll(".topic").forEach(sec=>{
+      const match = !q || sec.textContent.toLowerCase().includes(q);
+      sec.style.display = match ? "" : "none";
+      if(match) shown++;
+    });
+    setCount(shown);
+    noResult.style.display = shown===0 ? "block" : "none";
+  });
+
+  // theme
+  const root=document.documentElement, tt=document.getElementById("themeToggle");
+  function cur(){return root.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}
+  tt.addEventListener("click",()=>root.setAttribute("data-theme", cur()==="dark"?"light":"dark"));
+</script>

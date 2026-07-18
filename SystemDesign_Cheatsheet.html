@@ -1,0 +1,248 @@
+<style>
+  :root{
+    --bg:#EFF2F5;--surface:#FFFFFF;--surface-2:#E9EEF2;--code-bg:#0F1622;--code-text:#d6dee8;
+    --text:#0E1620;--heading:#060B12;--muted:#54626E;--border:#D6DDE4;
+    --accent:#0C8A84;--accent-strong:#0A716C;--accent-soft:rgba(12,138,132,.10);--accent-line:rgba(12,138,132,.28);
+    --kw:#c586c0;--str:#7ec699;--type:#4ec9b0;--num:#d19a66;--cmt:#6a7a8c;
+    --shadow:0 1px 2px rgba(14,22,32,.04),0 12px 34px -18px rgba(14,22,32,.22);
+    --mono:ui-monospace,"Cascadia Code","SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#0A0E15;--surface:#10161F;--surface-2:#161E2A;--code-bg:#060A11;--code-text:#cdd6e3;
+    --text:#DCE3EB;--heading:#F2F6FA;--muted:#8A97A5;--border:#1F2937;
+    --accent:#2AD3C9;--accent-strong:#46E0D6;--accent-soft:rgba(42,211,201,.12);--accent-line:rgba(42,211,201,.30);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -20px rgba(0,0,0,.7);}}
+  :root[data-theme="light"]{--bg:#EFF2F5;--surface:#FFFFFF;--surface-2:#E9EEF2;--code-bg:#0F1622;--code-text:#d6dee8;--text:#0E1620;--heading:#060B12;--muted:#54626E;--border:#D6DDE4;--accent:#0C8A84;--accent-strong:#0A716C;--accent-soft:rgba(12,138,132,.10);--accent-line:rgba(12,138,132,.28);--shadow:0 1px 2px rgba(14,22,32,.04),0 12px 34px -18px rgba(14,22,32,.22);}
+  :root[data-theme="dark"]{--bg:#0A0E15;--surface:#10161F;--surface-2:#161E2A;--code-bg:#060A11;--code-text:#cdd6e3;--text:#DCE3EB;--heading:#F2F6FA;--muted:#8A97A5;--border:#1F2937;--accent:#2AD3C9;--accent-strong:#46E0D6;--accent-soft:rgba(42,211,201,.12);--accent-line:rgba(42,211,201,.30);--shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -20px rgba(0,0,0,.7);}
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+  a{color:var(--accent);text-decoration:none;}
+  h1,h2,h3,h4{color:var(--heading);letter-spacing:-.02em;text-wrap:balance;}
+  code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:5px;color:var(--heading);}
+  pre{background:var(--code-bg);color:var(--code-text);border-radius:11px;padding:15px 17px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.6;margin:12px 0;border:1px solid rgba(255,255,255,.05);}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit;}
+  .k{color:var(--kw);} .s{color:var(--str);} .t{color:var(--type);} .n{color:var(--num);} .c{color:var(--cmt);font-style:italic;}
+  ::selection{background:var(--accent);color:var(--surface);}
+
+  header.top{position:sticky;top:0;z-index:60;backdrop-filter:saturate(1.4) blur(10px);background:color-mix(in srgb,var(--bg) 85%,transparent);border-bottom:1px solid var(--border);}
+  .top-inner{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:14px;}
+  .top .logo{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--heading);white-space:nowrap;}
+  .top .logo span{color:var(--accent);}
+  .search{flex:1;max-width:440px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px 12px;}
+  .search input{border:none;background:none;outline:none;color:var(--text);font-family:var(--sans);font-size:14px;width:100%;}
+  .search svg{width:15px;height:15px;color:var(--muted);flex:none;}
+  .count{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;margin-left:auto;}
+  .theme-toggle{border:1px solid var(--border);background:var(--surface);color:var(--muted);width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:14px;display:grid;place-items:center;flex:none;}
+  .theme-toggle:hover{color:var(--heading);border-color:var(--accent-line);}
+  @media (max-width:620px){.count{display:none;}}
+
+  .shell{max-width:1180px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:230px 1fr;gap:38px;align-items:start;}
+  @media (max-width:900px){.shell{grid-template-columns:1fr;}}
+  nav.toc{position:sticky;top:70px;align-self:start;padding:26px 0;max-height:calc(100vh - 80px);overflow-y:auto;}
+  @media (max-width:900px){nav.toc{display:none;}}
+  nav.toc .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;}
+  nav.toc ol{list-style:none;margin:0;padding:0;counter-reset:t;}
+  nav.toc li{counter-increment:t;}
+  nav.toc a{display:block;padding:5px 0 5px 26px;font-size:13.5px;color:var(--muted);border-left:2px solid transparent;position:relative;transition:color .15s,border-color .15s;}
+  nav.toc a::before{content:counter(t,decimal-leading-zero);position:absolute;left:0;font-family:var(--mono);font-size:10.5px;color:var(--accent);opacity:.7;top:7px;}
+  nav.toc a:hover{color:var(--heading);border-left-color:var(--accent-line);}
+
+  main.content{padding:30px 0 60px;min-width:0;}
+  .hero-c{margin-bottom:30px;}
+  .hero-c .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;}
+  .hero-c h1{font-size:clamp(26px,4vw,38px);margin:0 0 10px;font-weight:800;}
+  .hero-c p{color:var(--muted);margin:0;max-width:65ch;}
+
+  .topic{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow);scroll-margin-top:72px;}
+  .topic h3{margin:0 0 4px;font-size:19px;display:flex;align-items:baseline;gap:10px;}
+  .topic h3 .idx{font-family:var(--mono);font-size:13px;color:var(--accent);}
+  .cat{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid var(--accent-line);color:var(--accent);margin-left:8px;vertical-align:middle;}
+  .topic .q{font-style:italic;color:var(--muted);font-size:14px;margin:0 0 14px;border-left:2px solid var(--accent-line);padding-left:12px;}
+  .topic p{margin:10px 0;}
+  .ans{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:10px;padding:12px 15px;margin:14px 0;font-size:14.5px;}
+  .ans b{color:var(--heading);}
+  .topic ul,.topic ol{margin:10px 0;padding-left:20px;}
+  .topic li{margin:5px 0;font-size:14.5px;}
+  .gotcha{display:flex;gap:10px;background:var(--surface-2);border-radius:10px;padding:11px 14px;margin:14px 0;font-size:13.8px;}
+  .gotcha .ic{color:var(--accent);flex:none;font-weight:700;}
+  table.mini{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;}
+  table.mini th,table.mini td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top;}
+  table.mini th{font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+  table.mini td code{white-space:nowrap;}
+  .noresult{text-align:center;color:var(--muted);padding:40px;display:none;}
+
+  footer{border-top:1px solid var(--border);padding:24px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:20px;}
+</style>
+
+<header class="top">
+  <div class="top-inner">
+    <span class="logo">system<span>.</span>design</span>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search" type="text" placeholder="Search… (e.g. parking lot, sharding, url shortener)" autocomplete="off">
+    </div>
+    <span class="count" id="count"></span>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">◐</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="toc"><p class="lbl">Topics</p><ol id="tocList"></ol></nav>
+  <main class="content">
+    <div class="hero-c">
+      <p class="eyebrow">Interview Reference · System Design (LLD + HLD)</p>
+      <h1>System Design — answered</h1>
+      <p>For a 3-YOE dev the focus is Low-Level Design (class design) plus a working vocabulary of High-Level building blocks. A framework to approach any question, worked LLD/HLD walkthroughs, and the concepts you'll be asked to define.</p>
+    </div>
+    <div id="topics"></div>
+    <div class="noresult" id="noresult">No topics match your search.</div>
+  </main>
+</div>
+<footer>System Design cheat-sheet · built for Ankit Upadhyay · think out loud, ask before you build</footer>
+
+<script>
+  const T = [
+    { id:"framework", title:"A framework for any design question", cat:"Approach", q:"How do you approach a system design question?",
+      html:`
+      <div class="ans"><b>Say this:</b> "I don't jump to a solution — I clarify, then structure. My steps: (1) clarify requirements & scope, (2) estimate scale, (3) define the API, (4) design the data model, (5) sketch the high-level architecture, (6) deep-dive a component, (7) discuss bottlenecks & trade-offs."</div>
+      <ol>
+        <li><b>Clarify</b> — functional &amp; non-functional requirements, scope, constraints.</li>
+        <li><b>Estimate</b> — users, QPS, data size, read/write ratio.</li>
+        <li><b>API</b> — the key endpoints/contracts.</li>
+        <li><b>Data model</b> — entities, relationships, SQL vs NoSQL.</li>
+        <li><b>High-level design</b> — components + how they connect.</li>
+        <li><b>Deep dive</b> — one critical piece in detail.</li>
+        <li><b>Bottlenecks</b> — scaling, caching, single points of failure, trade-offs.</li>
+      </ol>
+      <div class="gotcha"><span class="ic">⚠</span><span>The #1 thing interviewers grade: <b>do you ask clarifying questions first?</b> Never start drawing before you've scoped the problem. Think out loud throughout.</span></div>`
+    },
+    { id:"lld-parking", title:"LLD: Design a parking lot", cat:"LLD", q:"Design a parking lot (classes & relationships).",
+      html:`
+      <div class="ans"><b>Say this:</b> "I'll identify the entities, their relationships, and apply OOP + SOLID. Core objects: ParkingLot → Floors → Spots (of different sizes); Vehicle hierarchy; a Ticket; and a pricing strategy."</div>
+      <pre><code><span class="k">enum</span> <span class="t">SpotType</span> { Small, Medium, Large }
+<span class="k">abstract class</span> <span class="t">Vehicle</span> { <span class="k">public abstract</span> <span class="t">SpotType</span> Size { <span class="k">get</span>; } }
+<span class="k">class</span> <span class="t">Car</span> : <span class="t">Vehicle</span> { ... }  <span class="k">class</span> <span class="t">Bike</span> : <span class="t">Vehicle</span> { ... }
+
+<span class="k">class</span> <span class="t">ParkingSpot</span> { <span class="t">SpotType</span> Type; <span class="k">bool</span> IsFree; <span class="t">Vehicle</span> Current; }
+<span class="k">class</span> <span class="t">ParkingFloor</span> { <span class="t">List</span>&lt;<span class="t">ParkingSpot</span>&gt; Spots; <span class="t">ParkingSpot</span> FindSpot(<span class="t">Vehicle</span> v); }
+<span class="k">class</span> <span class="t">Ticket</span> { <span class="t">DateTime</span> In; <span class="t">ParkingSpot</span> Spot; }
+<span class="k">interface</span> <span class="t">IPricingStrategy</span> { <span class="k">decimal</span> Calculate(<span class="t">Ticket</span> t); }  <span class="c">// Strategy pattern</span>
+<span class="k">class</span> <span class="t">ParkingLot</span> { <span class="t">List</span>&lt;<span class="t">ParkingFloor</span>&gt; Floors; <span class="t">Ticket</span> Park(<span class="t">Vehicle</span> v); <span class="k">decimal</span> Exit(<span class="t">Ticket</span> t); }</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>Call out the patterns you're using: <b>Strategy</b> for pricing, <b>Factory</b> for vehicle creation. Mention extensibility (adding EV spots) — that's the Open/Closed principle in action.</span></div>`
+    },
+    { id:"lld-ratelimiter", title:"LLD: Design a rate limiter", cat:"LLD", q:"Design a rate limiter.",
+      html:`
+      <div class="ans"><b>Say this:</b> "A rate limiter caps how many requests a client can make in a window. I'd define an interface and offer algorithms: fixed window, sliding window, and token bucket. State is kept per client key, ideally in Redis so it works across servers."</div>
+      <table class="mini"><tr><th>Algorithm</th><th>Idea</th></tr>
+      <tr><td>Fixed window</td><td>N requests per fixed interval (simple, bursty at edges)</td></tr>
+      <tr><td>Sliding window</td><td>Smooths the edge-burst problem</td></tr>
+      <tr><td>Token bucket</td><td>Tokens refill over time; allows short bursts</td></tr>
+      <tr><td>Leaky bucket</td><td>Processes at a constant rate</td></tr></table>
+      <pre><code><span class="k">interface</span> <span class="t">IRateLimiter</span> { <span class="k">bool</span> IsAllowed(<span class="k">string</span> clientKey); }</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>For a distributed system the counter must be <b>shared</b> — use Redis with atomic increments + TTL, not in-memory per-server state.</span></div>`
+    },
+    { id:"lld-notification", title:"LLD: Notification system", cat:"LLD", q:"Design a notification system.",
+      html:`
+      <div class="ans"><b>Say this:</b> "I'd support multiple channels (email, SMS, push) behind a common interface, pick channels via user preferences, and send asynchronously through a queue for reliability and retries. Strategy + Factory keep channels pluggable."</div>
+      <pre><code><span class="k">interface</span> <span class="t">INotificationChannel</span> { <span class="t">Task</span> SendAsync(<span class="t">Message</span> m); }
+<span class="k">class</span> <span class="t">EmailChannel</span> : <span class="t">INotificationChannel</span> { ... }
+<span class="k">class</span> <span class="t">SmsChannel</span>   : <span class="t">INotificationChannel</span> { ... }  <span class="c">// e.g. Twilio</span>
+<span class="k">class</span> <span class="t">NotificationService</span> {
+   <span class="t">Task</span> Notify(<span class="t">User</span> u, <span class="t">Message</span> m); <span class="c">// enqueue → workers send with retries</span>
+}</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>Mention a <b>queue</b> (async, retries, decoupling), <b>idempotency</b> (don't double-send), and <b>templating</b>. This maps to your real Twilio/email/SMS experience.</span></div>`
+    },
+    { id:"hld-blocks", title:"HLD building blocks", cat:"HLD", q:"What are the core building blocks and scaling options?",
+      html:`
+      <div class="ans"><b>Say this:</b> "The standard toolkit: a load balancer distributes traffic across stateless app servers; a cache (Redis) reduces DB load; a database (with read replicas); a CDN for static assets; and a message queue for async work. Scale vertically (bigger box) first, then horizontally (more boxes) which needs stateless servers."</div>
+      <table class="mini"><tr><th>Vertical scaling</th><th>Horizontal scaling</th></tr>
+      <tr><td>Bigger machine (CPU/RAM)</td><td>More machines</td></tr>
+      <tr><td>Simple, has a hard ceiling</td><td>Near-limitless, needs stateless design + LB</td></tr></table>
+      <ul>
+        <li><b>Load balancer</b> — spread traffic, health checks, failover.</li>
+        <li><b>Stateless app servers</b> — so any instance can serve any request.</li>
+        <li><b>Cache</b> — Redis in front of the DB.</li>
+        <li><b>CDN</b> — cache static content near users.</li>
+        <li><b>Queue</b> — offload slow work asynchronously.</li>
+      </ul>`
+    },
+    { id:"caching", title:"Caching strategies & invalidation", cat:"HLD", q:"What caching strategies do you know?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Caching stores hot data in fast memory to cut latency and DB load. Common patterns: cache-aside (app checks cache, loads on miss — most common), write-through (write to cache + DB together), and write-behind. The hard part is invalidation — keeping the cache from serving stale data."</div>
+      <ul>
+        <li><b>Cache-aside (lazy)</b> — load into cache on miss; most common.</li>
+        <li><b>Write-through</b> — write cache + DB together (consistent, slower writes).</li>
+        <li><b>TTL / expiry</b> — auto-evict after a time.</li>
+        <li><b>Eviction</b> — LRU/LFU when memory is full.</li>
+      </ul>
+      <div class="gotcha"><span class="ic">⚠</span><span>"There are only two hard things in CS: cache invalidation and naming things." Know the trade-off: stale-but-fast vs fresh-but-slow. Your ~89% dashboard win used Redis cache-aside.</span></div>`
+    },
+    { id:"db-scaling", title:"DB replication, sharding & partitioning", cat:"HLD", q:"How do you scale a database?",
+      html:`
+      <div class="ans"><b>Say this:</b> "For read-heavy loads, add read replicas (primary handles writes, replicas serve reads). For write/size scaling, shard — split data across databases by a shard key (e.g. user ID). Partitioning splits a large table within one DB. Each adds complexity around consistency and cross-shard queries."</div>
+      <table class="mini"><tr><th>Technique</th><th>Solves</th></tr>
+      <tr><td><b>Read replicas</b></td><td>Read scaling (eventual consistency lag)</td></tr>
+      <tr><td><b>Sharding</b></td><td>Write/storage scaling (hard to join across shards)</td></tr>
+      <tr><td><b>Partitioning</b></td><td>Large tables within one DB</td></tr>
+      <tr><td><b>Indexing</b></td><td>Faster reads (slower writes)</td></tr></table>`
+    },
+    { id:"queues", title:"Message queues & async processing", cat:"HLD", q:"When do you introduce a message queue?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Use a queue when work can be done asynchronously — sending emails, generating reports, processing uploads. It decouples producer from consumer, absorbs traffic spikes (load leveling), and adds retry/resilience. The user gets a fast response while work happens in the background."</div>
+      <div class="gotcha"><span class="ic">⚠</span><span>This is your <b>scheduled report console app</b> story — generating and delivering reports asynchronously on a schedule instead of blocking the request.</span></div>`
+    },
+    { id:"sql-nosql", title:"SQL vs NoSQL", cat:"HLD", q:"How do you choose SQL vs NoSQL?",
+      html:`
+      <div class="ans"><b>Say this:</b> "SQL for structured, relational data needing ACID transactions and complex queries (most business apps — like mine). NoSQL for huge scale, flexible/changing schemas, or specific access patterns — document (MongoDB), key-value (Redis), wide-column (Cassandra), graph. It's about the data shape and access pattern, not 'which is better'."</div>
+      <table class="mini"><tr><th>SQL</th><th>NoSQL</th></tr>
+      <tr><td>Structured, relational, ACID</td><td>Flexible schema, horizontal scale</td></tr>
+      <tr><td>Complex joins &amp; queries</td><td>Known access patterns, huge volume</td></tr></table>`
+    },
+    { id:"url-shortener", title:"HLD: Design a URL shortener", cat:"HLD", q:"Design a URL shortener (TinyURL).",
+      html:`
+      <div class="ans"><b>Say this:</b> "Walk it through the framework."</div>
+      <ol>
+        <li><b>Requirements:</b> shorten a long URL; redirect short→long; optional custom alias, expiry, analytics. Read-heavy (redirects ≫ creates).</li>
+        <li><b>API:</b> <code>POST /shorten {url}</code> → short code; <code>GET /{code}</code> → 301 redirect.</li>
+        <li><b>Encoding:</b> generate a unique ID, base-62 encode it (a–z, A–Z, 0–9) → ~7 chars covers billions.</li>
+        <li><b>Storage:</b> key-value store mapping <code>code → longUrl</code>. Read-heavy → cache hot codes in Redis.</li>
+        <li><b>Scale:</b> LB + stateless servers, Redis cache, DB read replicas; CDN not needed but caching redirects is huge.</li>
+      </ol>
+      <div class="gotcha"><span class="ic">⚠</span><span>Use a <b>301 vs 302</b> deliberately: 301 (permanent) is cacheable by browsers (fewer hits, but no analytics); 302 (temporary) lets you count every click. Mention the trade-off.</span></div>`
+    },
+    { id:"api-design", title:"API design, idempotency & rate limiting", cat:"HLD", q:"What makes a good API design?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Resource-oriented URLs, correct HTTP verbs and status codes, versioning, pagination for large lists, consistent error format, authentication, rate limiting, and idempotency for safe retries (e.g. an idempotency key on POST so a retried payment doesn't charge twice)."</div>
+      <ul>
+        <li><b>Pagination</b> — never return unbounded lists (offset or cursor-based).</li>
+        <li><b>Idempotency</b> — safe retries via idempotency keys.</li>
+        <li><b>Rate limiting</b> — protect from abuse.</li>
+        <li><b>Versioning</b> — don't break existing clients.</li>
+      </ul>`
+    },
+    { id:"tradeoffs", title:"Common trade-offs to name", cat:"Concepts", q:"What trade-offs should you mention?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Good design is about trade-offs, not perfection. I call them out explicitly."</div>
+      <ul>
+        <li><b>Consistency vs Availability</b> (CAP) — pick per feature.</li>
+        <li><b>Latency vs Throughput.</b></li>
+        <li><b>Normalization (writes) vs Denormalization (reads).</b></li>
+        <li><b>Strong vs Eventual consistency.</b></li>
+        <li><b>Cost vs Performance</b> (more caching/replicas = more money).</li>
+        <li><b>Simplicity vs Scalability</b> — don't over-engineer for scale you don't have.</li>
+      </ul>
+      <div class="gotcha"><span class="ic">⚠</span><span>Interviewers reward candidates who say "it depends, here's the trade-off" over those who claim one answer is always right.</span></div>`
+    }
+  ];
+
+  const host=document.getElementById("topics"),toc=document.getElementById("tocList");
+  T.forEach((t,i)=>{const sec=document.createElement("section");sec.className="topic";sec.id=t.id;const cat=t.cat?`<span class="cat">${t.cat}</span>`:"";sec.innerHTML=`<h3><span class="idx">${String(i+1).padStart(2,'0')}</span>${t.title}${cat}</h3><p class="q">Q: ${t.q}</p>${t.html}`;host.appendChild(sec);const li=document.createElement("li");li.innerHTML=`<a href="#${t.id}">${t.title}</a>`;toc.appendChild(li);});
+  const countEl=document.getElementById("count"),noResult=document.getElementById("noresult");
+  function setCount(n){countEl.textContent=n+" topic"+(n===1?"":"s");}setCount(T.length);
+  document.getElementById("search").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();let s=0;document.querySelectorAll(".topic").forEach(sec=>{const m=!q||sec.textContent.toLowerCase().includes(q);sec.style.display=m?"":"none";if(m)s++;});setCount(s);noResult.style.display=s===0?"block":"none";});
+  const root=document.documentElement,tt=document.getElementById("themeToggle");
+  function cur(){return root.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}
+  tt.addEventListener("click",()=>root.setAttribute("data-theme",cur()==="dark"?"light":"dark"));
+</script>

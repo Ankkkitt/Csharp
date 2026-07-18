@@ -1,0 +1,238 @@
+<style>
+  :root{
+    --bg:#EFF2F5;--surface:#FFFFFF;--surface-2:#E9EEF2;--code-bg:#0F1622;--code-text:#d6dee8;
+    --text:#0E1620;--heading:#060B12;--muted:#54626E;--border:#D6DDE4;
+    --accent:#0C8A84;--accent-strong:#0A716C;--accent-soft:rgba(12,138,132,.10);--accent-line:rgba(12,138,132,.28);
+    --kw:#c586c0;--str:#7ec699;--type:#4ec9b0;--num:#d19a66;--cmt:#6a7a8c;
+    --shadow:0 1px 2px rgba(14,22,32,.04),0 12px 34px -18px rgba(14,22,32,.22);
+    --mono:ui-monospace,"Cascadia Code","SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#0A0E15;--surface:#10161F;--surface-2:#161E2A;--code-bg:#060A11;--code-text:#cdd6e3;
+    --text:#DCE3EB;--heading:#F2F6FA;--muted:#8A97A5;--border:#1F2937;
+    --accent:#2AD3C9;--accent-strong:#46E0D6;--accent-soft:rgba(42,211,201,.12);--accent-line:rgba(42,211,201,.30);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -20px rgba(0,0,0,.7);}}
+  :root[data-theme="light"]{--bg:#EFF2F5;--surface:#FFFFFF;--surface-2:#E9EEF2;--code-bg:#0F1622;--code-text:#d6dee8;--text:#0E1620;--heading:#060B12;--muted:#54626E;--border:#D6DDE4;--accent:#0C8A84;--accent-strong:#0A716C;--accent-soft:rgba(12,138,132,.10);--accent-line:rgba(12,138,132,.28);--shadow:0 1px 2px rgba(14,22,32,.04),0 12px 34px -18px rgba(14,22,32,.22);}
+  :root[data-theme="dark"]{--bg:#0A0E15;--surface:#10161F;--surface-2:#161E2A;--code-bg:#060A11;--code-text:#cdd6e3;--text:#DCE3EB;--heading:#F2F6FA;--muted:#8A97A5;--border:#1F2937;--accent:#2AD3C9;--accent-strong:#46E0D6;--accent-soft:rgba(42,211,201,.12);--accent-line:rgba(42,211,201,.30);--shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -20px rgba(0,0,0,.7);}
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+  a{color:var(--accent);text-decoration:none;}
+  h1,h2,h3,h4{color:var(--heading);letter-spacing:-.02em;text-wrap:balance;}
+  code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:5px;color:var(--heading);}
+  pre{background:var(--code-bg);color:var(--code-text);border-radius:11px;padding:15px 17px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.6;margin:12px 0;border:1px solid rgba(255,255,255,.05);}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit;}
+  .k{color:var(--kw);} .s{color:var(--str);} .t{color:var(--type);} .n{color:var(--num);} .c{color:var(--cmt);font-style:italic;}
+  ::selection{background:var(--accent);color:var(--surface);}
+
+  header.top{position:sticky;top:0;z-index:60;backdrop-filter:saturate(1.4) blur(10px);background:color-mix(in srgb,var(--bg) 85%,transparent);border-bottom:1px solid var(--border);}
+  .top-inner{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:14px;}
+  .top .logo{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--heading);white-space:nowrap;}
+  .top .logo span{color:var(--accent);}
+  .search{flex:1;max-width:440px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px 12px;}
+  .search input{border:none;background:none;outline:none;color:var(--text);font-family:var(--sans);font-size:14px;width:100%;}
+  .search svg{width:15px;height:15px;color:var(--muted);flex:none;}
+  .count{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;margin-left:auto;}
+  .theme-toggle{border:1px solid var(--border);background:var(--surface);color:var(--muted);width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:14px;display:grid;place-items:center;flex:none;}
+  .theme-toggle:hover{color:var(--heading);border-color:var(--accent-line);}
+  @media (max-width:620px){.count{display:none;}}
+
+  .shell{max-width:1180px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:230px 1fr;gap:38px;align-items:start;}
+  @media (max-width:900px){.shell{grid-template-columns:1fr;}}
+  nav.toc{position:sticky;top:70px;align-self:start;padding:26px 0;max-height:calc(100vh - 80px);overflow-y:auto;}
+  @media (max-width:900px){nav.toc{display:none;}}
+  nav.toc .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;}
+  nav.toc ol{list-style:none;margin:0;padding:0;counter-reset:t;}
+  nav.toc li{counter-increment:t;}
+  nav.toc a{display:block;padding:5px 0 5px 26px;font-size:13.5px;color:var(--muted);border-left:2px solid transparent;position:relative;transition:color .15s,border-color .15s;}
+  nav.toc a::before{content:counter(t,decimal-leading-zero);position:absolute;left:0;font-family:var(--mono);font-size:10.5px;color:var(--accent);opacity:.7;top:7px;}
+  nav.toc a:hover{color:var(--heading);border-left-color:var(--accent-line);}
+
+  main.content{padding:30px 0 60px;min-width:0;}
+  .hero-c{margin-bottom:30px;}
+  .hero-c .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;}
+  .hero-c h1{font-size:clamp(26px,4vw,38px);margin:0 0 10px;font-weight:800;}
+  .hero-c p{color:var(--muted);margin:0;max-width:65ch;}
+
+  .topic{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow);scroll-margin-top:72px;}
+  .topic h3{margin:0 0 4px;font-size:19px;display:flex;align-items:baseline;gap:10px;}
+  .topic h3 .idx{font-family:var(--mono);font-size:13px;color:var(--accent);}
+  .topic .q{font-style:italic;color:var(--muted);font-size:14px;margin:0 0 14px;border-left:2px solid var(--accent-line);padding-left:12px;}
+  .topic p{margin:10px 0;}
+  .ans{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:10px;padding:12px 15px;margin:14px 0;font-size:14.5px;}
+  .ans b{color:var(--heading);}
+  .topic ul{margin:10px 0;padding-left:20px;}
+  .topic li{margin:5px 0;font-size:14.5px;}
+  .gotcha{display:flex;gap:10px;background:var(--surface-2);border-radius:10px;padding:11px 14px;margin:14px 0;font-size:13.8px;}
+  .gotcha .ic{color:var(--accent);flex:none;font-weight:700;}
+  table.mini{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;}
+  table.mini th,table.mini td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top;}
+  table.mini th{font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+  table.mini td code{white-space:nowrap;}
+  .noresult{text-align:center;color:var(--muted);padding:40px;display:none;}
+
+  footer{border-top:1px solid var(--border);padding:24px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:20px;}
+</style>
+
+<header class="top">
+  <div class="top-inner">
+    <span class="logo">micro<span>.</span>services</span>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search" type="text" placeholder="Search… (e.g. saga, circuit breaker, redis)" autocomplete="off">
+    </div>
+    <span class="count" id="count"></span>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">◐</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="toc"><p class="lbl">Topics</p><ol id="tocList"></ol></nav>
+  <main class="content">
+    <div class="hero-c">
+      <p class="eyebrow">Interview Reference · Microservices &amp; Architecture</p>
+      <h1>Microservices &amp; Architecture — answered</h1>
+      <p>Your strongest area — turn real experience into interview vocabulary. Communication patterns, resilience, Saga, observability, plus SignalR and Redis, which you've actually shipped. Each with a spoken one-liner and the gotcha.</p>
+    </div>
+    <div id="topics"></div>
+    <div class="noresult" id="noresult">No topics match your search.</div>
+  </main>
+</div>
+<footer>Microservices cheat-sheet · built for Ankit Upadhyay · explain, don't memorize</footer>
+
+<script>
+  const T = [
+    { id:"mono-vs-micro", title:"Monolith vs Microservices", q:"When would you NOT use microservices?",
+      html:`
+      <div class="ans"><b>Say this:</b> "A monolith is a single deployable unit — simple to build, test, and deploy, but hard to scale independently as it grows. Microservices split the system into small, independently deployable services owned by small teams — better scaling and fault isolation, but they add network, data, and operational complexity."</div>
+      <table class="mini"><tr><th>Monolith</th><th>Microservices</th></tr>
+      <tr><td>One deployable, one DB</td><td>Many services, DB-per-service</td></tr>
+      <tr><td>Simple to start, deploy, debug</td><td>Independent scaling &amp; deploys</td></tr>
+      <tr><td>Scales as one unit</td><td>Fault isolation, tech diversity</td></tr>
+      <tr><td>Tight coupling risk over time</td><td>Network, consistency, ops overhead</td></tr></table>
+      <div class="gotcha"><span class="ic">⚠</span><span>Mature answer: "Start with a well-structured monolith; extract microservices only when you have a real scaling or team-autonomy need. Premature microservices add distributed-systems pain without the payoff." Tie to your work: you <b>decoupled tightly coupled legacy components into .NET Core microservices</b>.</span></div>`
+    },
+    { id:"communication", title:"Inter-service communication", q:"How do services communicate? Sync vs async?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Synchronous (HTTP/REST or gRPC) is request-response — simple but couples services and cascades failures. Asynchronous (message queue / events) decouples services and improves resilience, at the cost of eventual consistency. Use sync for immediate reads, async for workflows and events."</div>
+      <table class="mini"><tr><th>Synchronous</th><th>Asynchronous</th></tr>
+      <tr><td>REST, gRPC</td><td>Message broker (RabbitMQ, Azure Service Bus, Kafka)</td></tr>
+      <tr><td>Immediate response</td><td>Fire-and-forget / event-driven</td></tr>
+      <tr><td>Tighter coupling, failure cascades</td><td>Loose coupling, resilient, eventual consistency</td></tr></table>
+      <div class="gotcha"><span class="ic">⚠</span><span><b>gRPC</b> (binary, HTTP/2) is faster than REST for internal service-to-service calls; REST/JSON is better for public/browser-facing APIs.</span></div>`
+    },
+    { id:"brokers", title:"Message brokers & queues", q:"Why use a message queue?",
+      html:`
+      <div class="ans"><b>Say this:</b> "A message broker decouples producers from consumers: the producer drops a message and moves on; consumers process at their own pace. It gives buffering under load, retries, and pub/sub fan-out. Queues are point-to-point; topics/pub-sub broadcast to many subscribers."</div>
+      <ul>
+        <li><b>Queue</b> — one message → one consumer (work distribution).</li>
+        <li><b>Pub/Sub (topic)</b> — one event → many subscribers.</li>
+        <li>Benefits: load leveling, resilience, temporal decoupling.</li>
+      </ul>
+      <div class="gotcha"><span class="ic">⚠</span><span>Design consumers to be <b>idempotent</b> — brokers usually guarantee "at-least-once" delivery, so the same message can arrive twice.</span></div>`
+    },
+    { id:"resilience", title:"Resilience: retry, timeout, circuit breaker", q:"What is a circuit breaker and why use it?",
+      html:`
+      <div class="ans"><b>Say this:</b> "In distributed systems, calls fail. Timeouts stop you waiting forever; retries (with backoff) handle transient blips; a circuit breaker stops calling a failing service after a threshold — 'opening' the circuit to let it recover and fail fast instead of piling up requests. In .NET, Polly implements all of these."</div>
+      <table class="mini"><tr><th>Pattern</th><th>Solves</th></tr>
+      <tr><td><b>Timeout</b></td><td>Hanging calls</td></tr>
+      <tr><td><b>Retry + backoff</b></td><td>Transient failures</td></tr>
+      <tr><td><b>Circuit breaker</b></td><td>Cascading failures / overload</td></tr>
+      <tr><td><b>Bulkhead</b></td><td>Isolating resource pools</td></tr>
+      <tr><td><b>Fallback</b></td><td>Graceful degradation</td></tr></table>
+      <pre><code><span class="c">// Polly: retry then break the circuit</span>
+<span class="k">var</span> policy = <span class="t">Policy</span>.Handle&lt;<span class="t">HttpRequestException</span>&gt;()
+   .WaitAndRetryAsync(<span class="n">3</span>, i => <span class="t">TimeSpan</span>.FromSeconds(i));</code></pre>`
+    },
+    { id:"saga", title:"Distributed transactions & Saga", q:"How do you handle a transaction across services?",
+      html:`
+      <div class="ans"><b>Say this:</b> "You can't use a normal ACID transaction across services with separate databases. The Saga pattern breaks it into a sequence of local transactions, each publishing an event that triggers the next — and if one fails, you run compensating transactions to undo the previous steps."</div>
+      <ul>
+        <li><b>Choreography</b> — services react to each other's events (no central coordinator).</li>
+        <li><b>Orchestration</b> — a central orchestrator directs each step.</li>
+        <li><b>Compensating actions</b> — undo work on failure (e.g. refund a charge).</li>
+      </ul>
+      <div class="gotcha"><span class="ic">⚠</span><span>Sagas give <b>eventual consistency</b>, not immediate. Mention the <b>Outbox pattern</b> to reliably publish events in the same transaction as the DB write (avoids "saved but event lost").</span></div>`
+    },
+    { id:"consistency", title:"Eventual consistency", q:"What is eventual consistency?",
+      html:`
+      <div class="ans"><b>Say this:</b> "In distributed systems, data replicated across services/nodes becomes consistent 'eventually' rather than instantly. You trade immediate consistency for availability and performance. The UI often shows a slightly stale value that converges shortly after."</div>
+      <div class="gotcha"><span class="ic">⚠</span><span>This connects to <b>CAP theorem</b>: under a network partition you choose Consistency <i>or</i> Availability. Most microservice systems pick availability + eventual consistency (AP).</span></div>`
+    },
+    { id:"gateway", title:"API Gateway", q:"What does an API Gateway do?",
+      html:`
+      <div class="ans"><b>Say this:</b> "An API Gateway is the single entry point for clients. It routes requests to the right service and handles cross-cutting concerns — authentication, rate limiting, SSL termination, request aggregation, and versioning — so individual services don't each reimplement them."</div>
+      <div class="gotcha"><span class="ic">⚠</span><span>Examples: Azure API Management, Ocelot (.NET), YARP, Nginx. Don't put business logic in the gateway — keep it about routing and cross-cutting concerns.</span></div>`
+    },
+    { id:"discovery", title:"Service discovery", q:"How do services find each other?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Service instances come and go (scaling, restarts), so hardcoding addresses doesn't work. A service registry (Consul, Eureka, or Kubernetes DNS) tracks live instances; services look up others by name and the registry returns a healthy address, often with load balancing."</div>`
+    },
+    { id:"docker", title:"Docker — containers vs VMs", q:"What is a container and how does it differ from a VM?",
+      html:`
+      <div class="ans"><b>Say this:</b> "A container packages an app with its dependencies into a portable image that runs the same everywhere. Unlike a VM, containers share the host OS kernel (no full guest OS), so they're lightweight, start in seconds, and use fewer resources."</div>
+      <table class="mini"><tr><th>Container</th><th>Virtual Machine</th></tr>
+      <tr><td>Shares host kernel</td><td>Full guest OS each</td></tr>
+      <tr><td>MBs, starts in seconds</td><td>GBs, starts in minutes</td></tr>
+      <tr><td>Process-level isolation</td><td>Hardware-level isolation</td></tr></table>
+      <div class="gotcha"><span class="ic">⚠</span><span>You already use Docker (multi-stage builds: SDK to build → ASP.NET runtime). Mention multi-stage Dockerfiles keep images small.</span></div>`
+    },
+    { id:"k8s", title:"Kubernetes (high level)", q:"What does Kubernetes do?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Kubernetes orchestrates containers at scale — it schedules containers onto nodes, restarts failed ones, scales replicas up/down, does rolling deployments, and handles service discovery and load balancing. The smallest deployable unit is a Pod (one or more containers)."</div>
+      <ul>
+        <li><b>Pod</b> — one or more containers, smallest unit.</li>
+        <li><b>Deployment</b> — manages replica sets &amp; rolling updates.</li>
+        <li><b>Service</b> — stable network endpoint + load balancing.</li>
+        <li>Self-healing, horizontal auto-scaling.</li>
+      </ul>`
+    },
+    { id:"observability", title:"Observability", q:"How do you monitor a distributed system?",
+      html:`
+      <div class="ans"><b>Say this:</b> "The three pillars: centralized logging (aggregate logs from all services), metrics (numbers over time — latency, throughput, error rate), and distributed tracing (follow one request across services with a correlation/trace ID). Together they let you diagnose issues you can't see in a single service."</div>
+      <ul>
+        <li><b>Logs</b> — Serilog + a central store (ELK, Seq, App Insights).</li>
+        <li><b>Metrics</b> — Prometheus/Grafana, App Insights.</li>
+        <li><b>Tracing</b> — OpenTelemetry, correlation IDs.</li>
+      </ul>
+      <div class="gotcha"><span class="ic">⚠</span><span>Always propagate a <b>correlation ID</b> through every service call and log line — without it, debugging a request across services is nearly impossible.</span></div>`
+    },
+    { id:"signalr", title:"SignalR & real-time (your expertise)", q:"How does SignalR scale across servers?",
+      html:`
+      <div class="ans"><b>Say this:</b> "SignalR enables real-time server-to-client push over WebSockets (with fallbacks). It abstracts the transport and lets the server call client methods via hubs. When you scale to multiple servers, a client connected to server A won't get a message sent from server B — so you use a backplane (Redis) that broadcasts messages to all servers."</div>
+      <pre><code><span class="c">// hub pushes to clients in real time</span>
+<span class="k">await</span> Clients.All.SendAsync(<span class="s">"ReceiveUpdate"</span>, data);
+<span class="c">// scale-out: Redis backplane</span>
+builder.Services.AddSignalR().AddStackExchangeRedis(redisConn);</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>This is <b>your story</b>: you re-engineered the Call Center Dashboard with SignalR streaming, cutting API calls ~90% vs polling. Be ready to explain the backplane and why polling was worse (wasted requests, latency).</span></div>`
+    },
+    { id:"redis", title:"Redis use cases", q:"What does Redis do in your architecture?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Redis is an in-memory data store used for several things: a distributed cache (shared across servers, survives restarts), a SignalR backplane, pub/sub messaging, session storage, rate limiting, and distributed locks. It's fast because it's in-memory."</div>
+      <ul>
+        <li><b>Cache</b> — offload the DB, cut response times (your ~89% win).</li>
+        <li><b>Backplane</b> — broadcast SignalR messages across servers.</li>
+        <li><b>Pub/Sub</b> — lightweight messaging.</li>
+        <li><b>Distributed lock / rate limit</b> — coordinate across instances.</li>
+      </ul>
+      <div class="gotcha"><span class="ic">⚠</span><span>The hard part of caching is <b>invalidation</b> — stale data. Know strategies: TTL/expiry, cache-aside (lazy), write-through, and explicit invalidation on update.</span></div>`
+    },
+    { id:"cap", title:"CAP theorem", q:"Explain the CAP theorem.",
+      html:`
+      <div class="ans"><b>Say this:</b> "CAP says a distributed data store can guarantee at most two of: Consistency (every read sees the latest write), Availability (every request gets a response), Partition tolerance (works despite network splits). Since network partitions are unavoidable, you really choose between C and A during a partition."</div>
+      <table class="mini"><tr><th>Choice</th><th>Example</th></tr>
+      <tr><td><b>CP</b> (consistency)</td><td>Banking, RDBMS with strong consistency</td></tr>
+      <tr><td><b>AP</b> (availability)</td><td>Most web apps, Cassandra, DynamoDB</td></tr></table>`
+    }
+  ];
+
+  const host=document.getElementById("topics"),toc=document.getElementById("tocList");
+  T.forEach((t,i)=>{const sec=document.createElement("section");sec.className="topic";sec.id=t.id;sec.innerHTML=`<h3><span class="idx">${String(i+1).padStart(2,'0')}</span>${t.title}</h3><p class="q">Q: ${t.q}</p>${t.html}`;host.appendChild(sec);const li=document.createElement("li");li.innerHTML=`<a href="#${t.id}">${t.title}</a>`;toc.appendChild(li);});
+  const countEl=document.getElementById("count"),noResult=document.getElementById("noresult");
+  function setCount(n){countEl.textContent=n+" topic"+(n===1?"":"s");}setCount(T.length);
+  document.getElementById("search").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();let s=0;document.querySelectorAll(".topic").forEach(sec=>{const m=!q||sec.textContent.toLowerCase().includes(q);sec.style.display=m?"":"none";if(m)s++;});setCount(s);noResult.style.display=s===0?"block":"none";});
+  const root=document.documentElement,tt=document.getElementById("themeToggle");
+  function cur(){return root.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}
+  tt.addEventListener("click",()=>root.setAttribute("data-theme",cur()==="dark"?"light":"dark"));
+</script>

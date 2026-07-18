@@ -1,0 +1,280 @@
+<style>
+  :root{
+    --bg:#EFF2F5;--surface:#FFFFFF;--surface-2:#E9EEF2;--code-bg:#0F1622;--code-text:#d6dee8;
+    --text:#0E1620;--heading:#060B12;--muted:#54626E;--border:#D6DDE4;
+    --accent:#0C8A84;--accent-strong:#0A716C;--accent-soft:rgba(12,138,132,.10);--accent-line:rgba(12,138,132,.28);
+    --kw:#c586c0;--str:#7ec699;--type:#4ec9b0;--num:#d19a66;--cmt:#6a7a8c;
+    --shadow:0 1px 2px rgba(14,22,32,.04),0 12px 34px -18px rgba(14,22,32,.22);
+    --mono:ui-monospace,"Cascadia Code","SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#0A0E15;--surface:#10161F;--surface-2:#161E2A;--code-bg:#060A11;--code-text:#cdd6e3;
+    --text:#DCE3EB;--heading:#F2F6FA;--muted:#8A97A5;--border:#1F2937;
+    --accent:#2AD3C9;--accent-strong:#46E0D6;--accent-soft:rgba(42,211,201,.12);--accent-line:rgba(42,211,201,.30);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -20px rgba(0,0,0,.7);}}
+  :root[data-theme="light"]{--bg:#EFF2F5;--surface:#FFFFFF;--surface-2:#E9EEF2;--code-bg:#0F1622;--code-text:#d6dee8;--text:#0E1620;--heading:#060B12;--muted:#54626E;--border:#D6DDE4;--accent:#0C8A84;--accent-strong:#0A716C;--accent-soft:rgba(12,138,132,.10);--accent-line:rgba(12,138,132,.28);--shadow:0 1px 2px rgba(14,22,32,.04),0 12px 34px -18px rgba(14,22,32,.22);}
+  :root[data-theme="dark"]{--bg:#0A0E15;--surface:#10161F;--surface-2:#161E2A;--code-bg:#060A11;--code-text:#cdd6e3;--text:#DCE3EB;--heading:#F2F6FA;--muted:#8A97A5;--border:#1F2937;--accent:#2AD3C9;--accent-strong:#46E0D6;--accent-soft:rgba(42,211,201,.12);--accent-line:rgba(42,211,201,.30);--shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -20px rgba(0,0,0,.7);}
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+  a{color:var(--accent);text-decoration:none;}
+  h1,h2,h3,h4{color:var(--heading);letter-spacing:-.02em;text-wrap:balance;}
+  code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:5px;color:var(--heading);}
+  pre{background:var(--code-bg);color:var(--code-text);border-radius:11px;padding:15px 17px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.6;margin:12px 0;border:1px solid rgba(255,255,255,.05);}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit;}
+  .k{color:var(--kw);} .s{color:var(--str);} .t{color:var(--type);} .n{color:var(--num);} .c{color:var(--cmt);font-style:italic;}
+  ::selection{background:var(--accent);color:var(--surface);}
+
+  header.top{position:sticky;top:0;z-index:60;backdrop-filter:saturate(1.4) blur(10px);background:color-mix(in srgb,var(--bg) 85%,transparent);border-bottom:1px solid var(--border);}
+  .top-inner{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:14px;}
+  .top .logo{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--heading);white-space:nowrap;}
+  .top .logo span{color:var(--accent);}
+  .search{flex:1;max-width:440px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px 12px;}
+  .search input{border:none;background:none;outline:none;color:var(--text);font-family:var(--sans);font-size:14px;width:100%;}
+  .search svg{width:15px;height:15px;color:var(--muted);flex:none;}
+  .count{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;margin-left:auto;}
+  .theme-toggle{border:1px solid var(--border);background:var(--surface);color:var(--muted);width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:14px;display:grid;place-items:center;flex:none;}
+  .theme-toggle:hover{color:var(--heading);border-color:var(--accent-line);}
+  @media (max-width:620px){.count{display:none;}}
+
+  .shell{max-width:1180px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:230px 1fr;gap:38px;align-items:start;}
+  @media (max-width:900px){.shell{grid-template-columns:1fr;}}
+  nav.toc{position:sticky;top:70px;align-self:start;padding:26px 0;max-height:calc(100vh - 80px);overflow-y:auto;}
+  @media (max-width:900px){nav.toc{display:none;}}
+  nav.toc .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;}
+  nav.toc ol{list-style:none;margin:0;padding:0;counter-reset:t;}
+  nav.toc li{counter-increment:t;}
+  nav.toc a{display:block;padding:5px 0 5px 26px;font-size:13.5px;color:var(--muted);border-left:2px solid transparent;position:relative;transition:color .15s,border-color .15s;}
+  nav.toc a::before{content:counter(t,decimal-leading-zero);position:absolute;left:0;font-family:var(--mono);font-size:10.5px;color:var(--accent);opacity:.7;top:7px;}
+  nav.toc a:hover{color:var(--heading);border-left-color:var(--accent-line);}
+
+  main.content{padding:30px 0 60px;min-width:0;}
+  .hero-c{margin-bottom:30px;}
+  .hero-c .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;}
+  .hero-c h1{font-size:clamp(26px,4vw,38px);margin:0 0 10px;font-weight:800;}
+  .hero-c p{color:var(--muted);margin:0;max-width:65ch;}
+
+  .topic{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow);scroll-margin-top:72px;}
+  .topic h3{margin:0 0 4px;font-size:19px;display:flex;align-items:baseline;gap:10px;}
+  .topic h3 .idx{font-family:var(--mono);font-size:13px;color:var(--accent);}
+  .topic .q{font-style:italic;color:var(--muted);font-size:14px;margin:0 0 14px;border-left:2px solid var(--accent-line);padding-left:12px;}
+  .topic p{margin:10px 0;}
+  .ans{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:10px;padding:12px 15px;margin:14px 0;font-size:14.5px;}
+  .ans b{color:var(--heading);}
+  .topic ul{margin:10px 0;padding-left:20px;}
+  .topic li{margin:5px 0;font-size:14.5px;}
+  .gotcha{display:flex;gap:10px;background:var(--surface-2);border-radius:10px;padding:11px 14px;margin:14px 0;font-size:13.8px;}
+  .gotcha .ic{color:var(--accent);flex:none;font-weight:700;}
+  table.mini{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;}
+  table.mini th,table.mini td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top;}
+  table.mini th{font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+  table.mini td code{white-space:nowrap;}
+  .noresult{text-align:center;color:var(--muted);padding:40px;display:none;}
+
+  footer{border-top:1px solid var(--border);padding:24px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:20px;}
+</style>
+
+<header class="top">
+  <div class="top-inner">
+    <span class="logo">aspnet<span>.</span>cheatsheet</span>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search" type="text" placeholder="Search topics… (e.g. middleware, JWT, filters)" autocomplete="off">
+    </div>
+    <span class="count" id="count"></span>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">◐</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="toc"><p class="lbl">Topics</p><ol id="tocList"></ol></nav>
+  <main class="content">
+    <div class="hero-c">
+      <p class="eyebrow">Interview Reference · ASP.NET Core &amp; Web API</p>
+      <h1>ASP.NET Core &amp; Web API — answered</h1>
+      <p>The framework round: request pipeline, middleware, DI, REST, auth, caching. Each topic has a spoken one-liner, a code example, and the gotcha interviewers use as a follow-up.</p>
+    </div>
+    <div id="topics"></div>
+    <div class="noresult" id="noresult">No topics match your search.</div>
+  </main>
+</div>
+<footer>ASP.NET Core cheat-sheet · built for Ankit Upadhyay · explain, don't memorize</footer>
+
+<script>
+  const T = [
+    { id:"pipeline", title:"Request pipeline & middleware", q:"Walk me through the ASP.NET Core request pipeline.",
+      html:`
+      <div class="ans"><b>Say this:</b> "Every request flows through a pipeline of middleware components, each of which can process the request, call <code>next()</code> to pass it on, and then process the response on the way back. It's a chain of responsibility — order matters."</div>
+      <pre><code><span class="k">var</span> app = builder.Build();
+app.UseExceptionHandler(<span class="s">"/error"</span>);   <span class="c">// 1. outermost</span>
+app.UseHttpsRedirection();
+app.UseRouting();
+app.UseAuthentication();               <span class="c">// who are you?</span>
+app.UseAuthorization();                <span class="c">// are you allowed?</span>
+app.MapControllers();                  <span class="c">// endpoint</span>
+app.Run();</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>Order is critical: <code>UseAuthentication</code> must come <b>before</b> <code>UseAuthorization</code>, and both after <code>UseRouting</code>. Exception handling goes first so it wraps everything. <code>app.Run()</code> is a terminal middleware — it doesn't call next.</span></div>`
+    },
+    { id:"middleware-filters", title:"Middleware vs Filters", q:"Middleware vs filters — when do you use each?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Middleware operates on the whole HTTP pipeline for every request — cross-cutting concerns like logging, auth, CORS. Filters run inside MVC, around controller actions, and have access to MVC context like model state and action arguments — ideal for validation, action-specific logging, or result shaping."</div>
+      <table class="mini"><tr><th>Middleware</th><th>Filters</th></tr>
+      <tr><td>Whole pipeline, every request</td><td>Inside MVC, around actions</td></tr>
+      <tr><td>No MVC context</td><td>Access to ModelState, action args</td></tr>
+      <tr><td>Logging, auth, CORS, exceptions</td><td>Validation, authorization per action</td></tr></table>`
+    },
+    { id:"di", title:"Dependency Injection & lifetimes", q:"What are the 3 DI lifetimes?",
+      html:`
+      <div class="ans"><b>Say this:</b> "ASP.NET Core has a built-in DI container. Transient = new instance every time; Scoped = one per HTTP request; Singleton = one for the app's lifetime."</div>
+      <pre><code>builder.Services.AddTransient&lt;<span class="t">IEmailSender</span>, <span class="t">EmailSender</span>&gt;();
+builder.Services.AddScoped&lt;<span class="t">IOrderService</span>, <span class="t">OrderService</span>&gt;();
+builder.Services.AddSingleton&lt;<span class="t">ICache</span>, <span class="t">MemoryCache</span>&gt;();</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span><b>Captive dependency:</b> injecting a Scoped service into a Singleton keeps the first scoped instance alive forever. EF <code>DbContext</code> is Scoped — never inject it into a Singleton.</span></div>`
+    },
+    { id:"routing", title:"Routing", q:"Attribute vs conventional routing?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Conventional routing defines URL patterns centrally (common in MVC views). Attribute routing puts the route on the action with <code>[Route]</code>/<code>[HttpGet]</code> — preferred for Web APIs because it's explicit and lives next to the code."</div>
+      <pre><code>[<span class="t">ApiController</span>]
+[<span class="t">Route</span>(<span class="s">"api/[controller]"</span>)]           <span class="c">// api/orders</span>
+<span class="k">public class</span> <span class="t">OrdersController</span> : <span class="t">ControllerBase</span> {
+    [<span class="t">HttpGet</span>(<span class="s">"{id}"</span>)]                  <span class="c">// GET api/orders/5</span>
+    <span class="k">public</span> <span class="t">IActionResult</span> Get(<span class="k">int</span> id) => Ok();
+}</code></pre>`
+    },
+    { id:"binding", title:"Model binding & validation", q:"How does model binding and validation work?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Model binding maps request data (route, query string, body, form, headers) to action parameters. Validation runs via data annotations; with <code>[ApiController]</code>, invalid models automatically return a 400 with error details."</div>
+      <pre><code><span class="k">public class</span> <span class="t">CreateOrderDto</span> {
+    [<span class="t">Required</span>] <span class="k">public string</span> Product { <span class="k">get</span>; <span class="k">set</span>; }
+    [<span class="t">Range</span>(<span class="n">1</span>,<span class="n">100</span>)] <span class="k">public int</span> Qty { <span class="k">get</span>; <span class="k">set</span>; }
+}
+[<span class="t">HttpPost</span>] <span class="k">public</span> <span class="t">IActionResult</span> Create([<span class="t">FromBody</span>] <span class="t">CreateOrderDto</span> dto) { <span class="c">/*...*/</span> }</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>Sources: <code>[FromBody]</code> (JSON), <code>[FromQuery]</code>, <code>[FromRoute]</code>, <code>[FromForm]</code>, <code>[FromHeader]</code>. Only one <code>[FromBody]</code> per action.</span></div>`
+    },
+    { id:"filters", title:"Filters", q:"What are the filter types and their order?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Filters run at specific stages of the MVC action pipeline."</div>
+      <table class="mini"><tr><th>Filter</th><th>Runs</th></tr>
+      <tr><td><b>Authorization</b></td><td>First — is the user allowed?</td></tr>
+      <tr><td><b>Resource</b></td><td>After auth, before/after model binding (caching)</td></tr>
+      <tr><td><b>Action</b></td><td>Before/after the action executes</td></tr>
+      <tr><td><b>Exception</b></td><td>On unhandled exceptions in the action</td></tr>
+      <tr><td><b>Result</b></td><td>Before/after the result executes</td></tr></table>
+      <div class="gotcha"><span class="ic">⚠</span><span>A custom <b>exception filter</b> or (better) global <b>exception-handling middleware</b> centralizes error responses — a common "how do you handle errors?" answer.</span></div>`
+    },
+    { id:"rest", title:"REST, verbs & status codes", q:"What makes an API RESTful? What is idempotency?",
+      html:`
+      <div class="ans"><b>Say this:</b> "REST is an architectural style: resources identified by URLs, manipulated with standard HTTP verbs, stateless requests, and standard status codes. Idempotency means calling the same request multiple times has the same effect as calling it once."</div>
+      <table class="mini"><tr><th>Verb</th><th>Use</th><th>Idempotent?</th></tr>
+      <tr><td><code>GET</code></td><td>Read</td><td>Yes</td></tr>
+      <tr><td><code>POST</code></td><td>Create</td><td>No</td></tr>
+      <tr><td><code>PUT</code></td><td>Full update / replace</td><td>Yes</td></tr>
+      <tr><td><code>PATCH</code></td><td>Partial update</td><td>No*</td></tr>
+      <tr><td><code>DELETE</code></td><td>Remove</td><td>Yes</td></tr></table>
+      <table class="mini"><tr><th>Code</th><th>Meaning</th></tr>
+      <tr><td><code>200/201/204</code></td><td>OK / Created / No Content</td></tr>
+      <tr><td><code>400/401/403/404</code></td><td>Bad Request / Unauthorized / Forbidden / Not Found</td></tr>
+      <tr><td><code>409/422</code></td><td>Conflict / Unprocessable Entity</td></tr>
+      <tr><td><code>500</code></td><td>Server Error</td></tr></table>
+      <div class="gotcha"><span class="ic">⚠</span><span><b>401 vs 403:</b> 401 = not authenticated (who are you?); 403 = authenticated but not permitted (you can't do this).</span></div>`
+    },
+    { id:"auth", title:"Authentication vs Authorization (JWT)", q:"How does JWT authentication work end-to-end?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Authentication verifies identity; authorization verifies permissions. With JWT: the user logs in, the server issues a signed token (header.payload.signature); the client sends it in the <code>Authorization: Bearer</code> header on each request; the server validates the signature and expiry — no server-side session needed (stateless)."</div>
+      <pre><code>builder.Services.AddAuthentication(<span class="t">JwtBearerDefaults</span>.AuthenticationScheme)
+   .AddJwtBearer(o => {
+      o.TokenValidationParameters = <span class="k">new</span>() {
+        ValidateIssuer = <span class="k">true</span>, ValidateAudience = <span class="k">true</span>,
+        ValidateLifetime = <span class="k">true</span>, ValidateIssuerSigningKey = <span class="k">true</span>,
+        IssuerSigningKey = <span class="k">new</span> <span class="t">SymmetricSecurityKey</span>(key)
+      };
+   });
+
+[<span class="t">Authorize</span>(Roles = <span class="s">"Admin"</span>)]  <span class="c">// role-based authorization</span>
+<span class="k">public</span> <span class="t">IActionResult</span> Delete(<span class="k">int</span> id) => Ok();</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>JWTs are <b>signed, not encrypted</b> — don't put secrets in the payload (it's base64, readable by anyone). Keep tokens short-lived and use refresh tokens for renewal.</span></div>`
+    },
+    { id:"cors", title:"CORS", q:"What is CORS and how do you enable it?",
+      html:`
+      <div class="ans"><b>Say this:</b> "CORS (Cross-Origin Resource Sharing) is a browser security feature that blocks requests to a different origin unless the server explicitly allows it. In ASP.NET Core you configure a policy and apply it with <code>UseCors</code>."</div>
+      <pre><code>builder.Services.AddCors(o => o.AddPolicy(<span class="s">"Frontend"</span>,
+   p => p.WithOrigins(<span class="s">"https://myapp.com"</span>).AllowAnyHeader().AllowAnyMethod()));
+<span class="c">// ...</span>
+app.UseCors(<span class="s">"Frontend"</span>);   <span class="c">// before MapControllers</span></code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>CORS is enforced by the <b>browser</b>, not the server — Postman/curl ignore it. <code>UseCors</code> must come before auth/endpoints in the pipeline.</span></div>`
+    },
+    { id:"exceptions", title:"Global exception handling", q:"How do you handle exceptions globally?",
+      html:`
+      <div class="ans"><b>Say this:</b> "I centralize error handling in middleware (or the built-in <code>UseExceptionHandler</code> / an <code>IExceptionHandler</code>) so every unhandled exception is logged and returns a consistent problem-details response — no try/catch scattered everywhere."</div>
+      <pre><code>app.UseExceptionHandler(exApp => exApp.Run(<span class="k">async</span> ctx => {
+   ctx.Response.StatusCode = <span class="n">500</span>;
+   <span class="k">var</span> ex = ctx.Features.Get&lt;<span class="t">IExceptionHandlerFeature</span>&gt;()?.Error;
+   logger.LogError(ex, <span class="s">"Unhandled"</span>);
+   <span class="k">await</span> ctx.Response.WriteAsJsonAsync(<span class="k">new</span> { error = <span class="s">"Something went wrong"</span> });
+}));</code></pre>`
+    },
+    { id:"config", title:"Configuration & IOptions", q:"How does configuration work?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Configuration is layered from multiple sources (appsettings.json, environment variables, user secrets, Key Vault) with later sources overriding earlier ones. I bind config sections to strongly-typed classes with the <code>IOptions&lt;T&gt;</code> pattern."</div>
+      <pre><code>builder.Services.Configure&lt;<span class="t">SmtpSettings</span>&gt;(builder.Configuration.GetSection(<span class="s">"Smtp"</span>));
+<span class="c">// inject IOptions&lt;SmtpSettings&gt; where needed</span>
+<span class="k">public</span> <span class="t">EmailSender</span>(<span class="t">IOptions</span>&lt;<span class="t">SmtpSettings</span>&gt; opt) => _cfg = opt.Value;</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span><code>IOptionsSnapshot</code> re-reads per request (scoped); <code>IOptionsMonitor</code> supports live reload for singletons. Never store secrets in appsettings.json — use user secrets or Key Vault.</span></div>`
+    },
+    { id:"caching", title:"Caching", q:"In-memory vs distributed cache — when Redis?",
+      html:`
+      <div class="ans"><b>Say this:</b> "In-memory cache (<code>IMemoryCache</code>) is fast but local to one server — it doesn't work across a load-balanced farm. A distributed cache like Redis is shared across all instances, survives restarts, and doubles as a SignalR backplane. Use Redis when you scale out."</div>
+      <pre><code>builder.Services.AddStackExchangeRedisCache(o => o.Configuration = redisConn);
+<span class="c">// ...</span>
+<span class="k">var</span> cached = <span class="k">await</span> cache.GetStringAsync(key);
+<span class="k">if</span> (cached <span class="k">is null</span>) {
+   cached = expensive();
+   <span class="k">await</span> cache.SetStringAsync(key, cached, <span class="k">new</span>(){ AbsoluteExpirationRelativeToNow = <span class="t">TimeSpan</span>.FromMinutes(<span class="n">5</span>) });
+}</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>This ties into your real work — Redis caching drove the <b>~89%</b> dashboard speed-up. Mention cache invalidation as the "hard part" (stale data trade-offs).</span></div>`
+    },
+    { id:"versioning", title:"API versioning", q:"How do you version an API?",
+      html:`
+      <div class="ans"><b>Say this:</b> "I version to avoid breaking existing clients when the contract changes. Common strategies: URL segment (<code>/api/v2/orders</code>), query string (<code>?api-version=2</code>), or a header. URL versioning is the most explicit and common."</div>
+      <pre><code>[<span class="t">ApiVersion</span>(<span class="s">"2.0"</span>)]
+[<span class="t">Route</span>(<span class="s">"api/v{version:apiVersion}/[controller]"</span>)]
+<span class="k">public class</span> <span class="t">OrdersController</span> : <span class="t">ControllerBase</span> { }</code></pre>`
+    },
+    { id:"minimal", title:"Minimal APIs vs Controllers", q:"Minimal APIs vs controllers?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Minimal APIs (introduced in .NET 6) define endpoints directly in <code>Program.cs</code> with less ceremony — great for small services and microservices. Controllers give more structure (filters, model binding conventions, easier organization) for larger apps."</div>
+      <pre><code>app.MapGet(<span class="s">"/orders/{id}"</span>, (<span class="k">int</span> id, <span class="t">IOrderService</span> svc) => svc.Get(id));
+app.MapPost(<span class="s">"/orders"</span>, (<span class="t">CreateDto</span> dto, <span class="t">IOrderService</span> svc) => svc.Create(dto));</code></pre>`
+    },
+    { id:"iactionresult", title:"IActionResult vs ActionResult<T>", q:"IActionResult vs ActionResult<T>?",
+      html:`
+      <div class="ans"><b>Say this:</b> "<code>IActionResult</code> lets you return any HTTP result (Ok, NotFound, BadRequest) but no typed body info. <code>ActionResult&lt;T&gt;</code> gives you both — you can return either the typed value or a status result, and it improves Swagger/OpenAPI documentation."</div>
+      <pre><code>[<span class="t">HttpGet</span>(<span class="s">"{id}"</span>)]
+<span class="k">public</span> <span class="t">ActionResult</span>&lt;<span class="t">Order</span>&gt; Get(<span class="k">int</span> id) {
+   <span class="k">var</span> o = _svc.Get(id);
+   <span class="k">return</span> o <span class="k">is null</span> ? NotFound() : o;   <span class="c">// either 404 or the Order</span>
+}</code></pre>`
+    },
+    { id:"hosting", title:"Hosting, Kestrel & Program.cs", q:"How does an ASP.NET Core app start up?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Kestrel is the built-in cross-platform web server. <code>Program.cs</code> uses a builder to register services (DI) and configuration, builds the app, wires the middleware pipeline, and runs it. In production Kestrel often sits behind a reverse proxy like IIS or Nginx."</div>
+      <pre><code><span class="k">var</span> builder = <span class="t">WebApplication</span>.CreateBuilder(args);
+builder.Services.AddControllers();      <span class="c">// register services</span>
+<span class="k">var</span> app = builder.Build();
+app.UseAuthorization();                 <span class="c">// pipeline</span>
+app.MapControllers();
+app.Run();</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>.NET 6+ merged the old <code>Startup.cs</code> (ConfigureServices + Configure) into a single top-level <code>Program.cs</code>. Be ready to explain both if asked about older projects.</span></div>`
+    }
+  ];
+
+  const host=document.getElementById("topics"),toc=document.getElementById("tocList");
+  T.forEach((t,i)=>{const sec=document.createElement("section");sec.className="topic";sec.id=t.id;sec.innerHTML=`<h3><span class="idx">${String(i+1).padStart(2,'0')}</span>${t.title}</h3><p class="q">Q: ${t.q}</p>${t.html}`;host.appendChild(sec);const li=document.createElement("li");li.innerHTML=`<a href="#${t.id}">${t.title}</a>`;toc.appendChild(li);});
+  const countEl=document.getElementById("count"),noResult=document.getElementById("noresult");
+  function setCount(n){countEl.textContent=n+" topic"+(n===1?"":"s");}setCount(T.length);
+  document.getElementById("search").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();let s=0;document.querySelectorAll(".topic").forEach(sec=>{const m=!q||sec.textContent.toLowerCase().includes(q);sec.style.display=m?"":"none";if(m)s++;});setCount(s);noResult.style.display=s===0?"block":"none";});
+  const root=document.documentElement,tt=document.getElementById("themeToggle");
+  function cur(){return root.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}
+  tt.addEventListener("click",()=>root.setAttribute("data-theme",cur()==="dark"?"light":"dark"));
+</script>

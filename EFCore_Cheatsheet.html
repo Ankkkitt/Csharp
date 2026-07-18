@@ -1,0 +1,235 @@
+<style>
+  :root{
+    --bg:#EFF2F5;--surface:#FFFFFF;--surface-2:#E9EEF2;--code-bg:#0F1622;--code-text:#d6dee8;
+    --text:#0E1620;--heading:#060B12;--muted:#54626E;--border:#D6DDE4;
+    --accent:#0C8A84;--accent-strong:#0A716C;--accent-soft:rgba(12,138,132,.10);--accent-line:rgba(12,138,132,.28);
+    --kw:#c586c0;--str:#7ec699;--type:#4ec9b0;--num:#d19a66;--cmt:#6a7a8c;
+    --shadow:0 1px 2px rgba(14,22,32,.04),0 12px 34px -18px rgba(14,22,32,.22);
+    --mono:ui-monospace,"Cascadia Code","SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#0A0E15;--surface:#10161F;--surface-2:#161E2A;--code-bg:#060A11;--code-text:#cdd6e3;
+    --text:#DCE3EB;--heading:#F2F6FA;--muted:#8A97A5;--border:#1F2937;
+    --accent:#2AD3C9;--accent-strong:#46E0D6;--accent-soft:rgba(42,211,201,.12);--accent-line:rgba(42,211,201,.30);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -20px rgba(0,0,0,.7);}}
+  :root[data-theme="light"]{--bg:#EFF2F5;--surface:#FFFFFF;--surface-2:#E9EEF2;--code-bg:#0F1622;--code-text:#d6dee8;--text:#0E1620;--heading:#060B12;--muted:#54626E;--border:#D6DDE4;--accent:#0C8A84;--accent-strong:#0A716C;--accent-soft:rgba(12,138,132,.10);--accent-line:rgba(12,138,132,.28);--shadow:0 1px 2px rgba(14,22,32,.04),0 12px 34px -18px rgba(14,22,32,.22);}
+  :root[data-theme="dark"]{--bg:#0A0E15;--surface:#10161F;--surface-2:#161E2A;--code-bg:#060A11;--code-text:#cdd6e3;--text:#DCE3EB;--heading:#F2F6FA;--muted:#8A97A5;--border:#1F2937;--accent:#2AD3C9;--accent-strong:#46E0D6;--accent-soft:rgba(42,211,201,.12);--accent-line:rgba(42,211,201,.30);--shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -20px rgba(0,0,0,.7);}
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+  a{color:var(--accent);text-decoration:none;}
+  h1,h2,h3,h4{color:var(--heading);letter-spacing:-.02em;text-wrap:balance;}
+  code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:5px;color:var(--heading);}
+  pre{background:var(--code-bg);color:var(--code-text);border-radius:11px;padding:15px 17px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.6;margin:12px 0;border:1px solid rgba(255,255,255,.05);}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit;}
+  .k{color:var(--kw);} .s{color:var(--str);} .t{color:var(--type);} .n{color:var(--num);} .c{color:var(--cmt);font-style:italic;}
+  ::selection{background:var(--accent);color:var(--surface);}
+
+  header.top{position:sticky;top:0;z-index:60;backdrop-filter:saturate(1.4) blur(10px);background:color-mix(in srgb,var(--bg) 85%,transparent);border-bottom:1px solid var(--border);}
+  .top-inner{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:14px;}
+  .top .logo{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--heading);white-space:nowrap;}
+  .top .logo span{color:var(--accent);}
+  .search{flex:1;max-width:440px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px 12px;}
+  .search input{border:none;background:none;outline:none;color:var(--text);font-family:var(--sans);font-size:14px;width:100%;}
+  .search svg{width:15px;height:15px;color:var(--muted);flex:none;}
+  .count{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;margin-left:auto;}
+  .theme-toggle{border:1px solid var(--border);background:var(--surface);color:var(--muted);width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:14px;display:grid;place-items:center;flex:none;}
+  .theme-toggle:hover{color:var(--heading);border-color:var(--accent-line);}
+  @media (max-width:620px){.count{display:none;}}
+
+  .shell{max-width:1180px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:230px 1fr;gap:38px;align-items:start;}
+  @media (max-width:900px){.shell{grid-template-columns:1fr;}}
+  nav.toc{position:sticky;top:70px;align-self:start;padding:26px 0;max-height:calc(100vh - 80px);overflow-y:auto;}
+  @media (max-width:900px){nav.toc{display:none;}}
+  nav.toc .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;}
+  nav.toc ol{list-style:none;margin:0;padding:0;counter-reset:t;}
+  nav.toc li{counter-increment:t;}
+  nav.toc a{display:block;padding:5px 0 5px 26px;font-size:13.5px;color:var(--muted);border-left:2px solid transparent;position:relative;transition:color .15s,border-color .15s;}
+  nav.toc a::before{content:counter(t,decimal-leading-zero);position:absolute;left:0;font-family:var(--mono);font-size:10.5px;color:var(--accent);opacity:.7;top:7px;}
+  nav.toc a:hover{color:var(--heading);border-left-color:var(--accent-line);}
+
+  main.content{padding:30px 0 60px;min-width:0;}
+  .hero-c{margin-bottom:30px;}
+  .hero-c .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;}
+  .hero-c h1{font-size:clamp(26px,4vw,38px);margin:0 0 10px;font-weight:800;}
+  .hero-c p{color:var(--muted);margin:0;max-width:65ch;}
+
+  .topic{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow);scroll-margin-top:72px;}
+  .topic h3{margin:0 0 4px;font-size:19px;display:flex;align-items:baseline;gap:10px;}
+  .topic h3 .idx{font-family:var(--mono);font-size:13px;color:var(--accent);}
+  .topic .q{font-style:italic;color:var(--muted);font-size:14px;margin:0 0 14px;border-left:2px solid var(--accent-line);padding-left:12px;}
+  .topic p{margin:10px 0;}
+  .ans{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:10px;padding:12px 15px;margin:14px 0;font-size:14.5px;}
+  .ans b{color:var(--heading);}
+  .topic ul{margin:10px 0;padding-left:20px;}
+  .topic li{margin:5px 0;font-size:14.5px;}
+  .gotcha{display:flex;gap:10px;background:var(--surface-2);border-radius:10px;padding:11px 14px;margin:14px 0;font-size:13.8px;}
+  .gotcha .ic{color:var(--accent);flex:none;font-weight:700;}
+  table.mini{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;}
+  table.mini th,table.mini td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top;}
+  table.mini th{font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+  table.mini td code{white-space:nowrap;}
+  .noresult{text-align:center;color:var(--muted);padding:40px;display:none;}
+
+  footer{border-top:1px solid var(--border);padding:24px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:20px;}
+</style>
+
+<header class="top">
+  <div class="top-inner">
+    <span class="logo">efcore<span>.</span>cheatsheet</span>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search" type="text" placeholder="Search topics… (e.g. N+1, tracking, migration)" autocomplete="off">
+    </div>
+    <span class="count" id="count"></span>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">◐</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="toc"><p class="lbl">Topics</p><ol id="tocList"></ol></nav>
+  <main class="content">
+    <div class="hero-c">
+      <p class="eyebrow">Interview Reference · Entity Framework Core</p>
+      <h1>EF Core — answered</h1>
+      <p>The ORM round: change tracking, loading strategies, the N+1 problem, concurrency, and performance. Each with a spoken one-liner, a code example, and the gotcha that separates users from experts.</p>
+    </div>
+    <div id="topics"></div>
+    <div class="noresult" id="noresult">No topics match your search.</div>
+  </main>
+</div>
+<footer>EF Core cheat-sheet · built for Ankit Upadhyay · explain, don't memorize</footer>
+
+<script>
+  const T = [
+    { id:"dbcontext", title:"DbContext, DbSet & change tracking", q:"What is DbContext and how does change tracking work?",
+      html:`
+      <div class="ans"><b>Say this:</b> "<code>DbContext</code> is EF's bridge to the database — it represents a session, exposes <code>DbSet&lt;T&gt;</code> collections (one per entity/table), and tracks changes to loaded entities. When you call <code>SaveChanges</code>, EF detects what changed (Added/Modified/Deleted) and generates the SQL."</div>
+      <pre><code><span class="k">public class</span> <span class="t">AppDbContext</span> : <span class="t">DbContext</span> {
+   <span class="k">public</span> <span class="t">DbSet</span>&lt;<span class="t">Order</span>&gt; Orders { <span class="k">get</span>; <span class="k">set</span>; }
+}
+<span class="k">var</span> order = <span class="k">await</span> ctx.Orders.FindAsync(<span class="n">1</span>);
+order.Status = <span class="s">"Shipped"</span>;      <span class="c">// tracked as Modified</span>
+<span class="k">await</span> ctx.SaveChangesAsync();   <span class="c">// generates UPDATE</span></code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span><code>DbContext</code> is <b>not thread-safe</b> and should be short-lived — that's why it's registered as <b>Scoped</b> (one per request). Sharing it across threads/requests causes subtle bugs.</span></div>`
+    },
+    { id:"migrations", title:"Migrations & code-first", q:"Code-first vs database-first? How do migrations work?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Code-first means you define entities in C# and generate the schema from them; database-first generates entities from an existing DB. Migrations track incremental schema changes as versioned files you apply to the database."</div>
+      <pre><code><span class="c"># create a migration from model changes</span>
+dotnet ef migrations add AddOrderStatus
+<span class="c"># apply to the database</span>
+dotnet ef database update
+<span class="c"># roll back</span>
+dotnet ef database update PreviousMigrationName</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>This maps to your real work — you led a reporting <b>data-model redesign with migrations and backward compatibility</b>. Great concrete example to cite.</span></div>`
+    },
+    { id:"loading", title:"Lazy vs Eager vs Explicit loading", q:"Explain the loading strategies and their trade-offs.",
+      html:`
+      <div class="ans"><b>Say this:</b> "Eager loading pulls related data up front with <code>Include</code> (one query with joins). Lazy loading fetches related data on first access (convenient but risks N+1). Explicit loading loads related data on demand via <code>Entry().Collection().Load()</code>."</div>
+      <table class="mini"><tr><th>Strategy</th><th>When it loads</th></tr>
+      <tr><td><b>Eager</b> (<code>.Include()</code>)</td><td>Immediately, with the main query</td></tr>
+      <tr><td><b>Lazy</b> (virtual navs + proxies)</td><td>On first property access</td></tr>
+      <tr><td><b>Explicit</b> (<code>.Load()</code>)</td><td>When you explicitly ask</td></tr></table>
+      <pre><code><span class="k">var</span> orders = <span class="k">await</span> ctx.Orders
+   .Include(o => o.Customer)          <span class="c">// eager</span>
+   .Include(o => o.Items)
+   .ToListAsync();</code></pre>`
+    },
+    { id:"tracking", title:"Tracking vs No-tracking", q:"When would you use AsNoTracking?",
+      html:`
+      <div class="ans"><b>Say this:</b> "By default EF tracks entities so it can detect changes on <code>SaveChanges</code>. For read-only queries, <code>AsNoTracking()</code> skips that overhead — less memory, faster — because you're not going to update those entities."</div>
+      <pre><code><span class="k">var</span> report = <span class="k">await</span> ctx.Orders
+   .AsNoTracking()                    <span class="c">// read-only → faster</span>
+   .Where(o => o.Total &gt; <span class="n">100</span>)
+   .ToListAsync();</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>Use <code>AsNoTracking</code> for lists/reports/dashboards — a cheap, high-impact perf win. But don't use it when you intend to update the entities (changes won't be saved).</span></div>`
+    },
+    { id:"nplusone", title:"The N+1 problem", q:"What is the N+1 problem and how do you fix it?",
+      html:`
+      <div class="ans"><b>Say this:</b> "N+1 is when you run one query to get N parent rows, then one extra query per row to load related data — N+1 total round-trips. It usually comes from lazy loading inside a loop. Fix it by eager-loading with <code>Include</code> or projecting exactly what you need."</div>
+      <pre><code><span class="c">// BAD: 1 + N queries (lazy load per iteration)</span>
+<span class="k">foreach</span> (<span class="k">var</span> o <span class="k">in</span> ctx.Orders.ToList())
+   Print(o.Customer.Name);         <span class="c">// a query each time!</span>
+
+<span class="c">// GOOD: one query with a join</span>
+<span class="k">var</span> orders = ctx.Orders.Include(o => o.Customer).ToList();</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>The <b>#1 EF performance question</b>. Best fix for read models: project with <code>Select</code> into a DTO so EF fetches only needed columns in one query.</span></div>`
+    },
+    { id:"iqueryable", title:"IQueryable & SQL translation", q:"How does EF translate LINQ to SQL?",
+      html:`
+      <div class="ans"><b>Say this:</b> "LINQ against a <code>DbSet</code> is <code>IQueryable</code> — EF builds an expression tree and its provider translates it to SQL, executed on the database. The query only runs when enumerated. If you switch to <code>IEnumerable</code> too early (e.g. <code>.AsEnumerable()</code> / <code>.ToList()</code>), the rest runs in memory."</div>
+      <pre><code><span class="c">// WHERE runs in SQL (good)</span>
+ctx.Orders.Where(o => o.Total &gt; <span class="n">100</span>).ToList();
+
+<span class="c">// pulls ALL rows, then filters in C# (bad)</span>
+ctx.Orders.ToList().Where(o => o.Total &gt; <span class="n">100</span>);</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>Calling a C# method EF can't translate throws at runtime — keep query expressions translatable, or do the C# part after materializing.</span></div>`
+    },
+    { id:"concurrency", title:"Transactions & concurrency", q:"How do you handle concurrency in EF Core?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Optimistic concurrency assumes conflicts are rare: you add a <code>[Timestamp]</code>/rowversion column, and on save EF checks it hasn't changed — if it has, it throws <code>DbUpdateConcurrencyException</code> to resolve. Pessimistic locking (explicit DB locks) is rarer in EF. Multiple SaveChanges can be wrapped in an explicit transaction."</div>
+      <pre><code><span class="k">public byte</span>[] RowVersion { <span class="k">get</span>; <span class="k">set</span>; }   <span class="c">// [Timestamp]</span>
+
+<span class="k">try</span> { <span class="k">await</span> ctx.SaveChangesAsync(); }
+<span class="k">catch</span> (<span class="t">DbUpdateConcurrencyException</span>) {
+   <span class="c">// reload, merge, or tell the user someone else changed it</span>
+}</code></pre>`
+    },
+    { id:"fluent", title:"Fluent API vs Data Annotations", q:"Fluent API vs data annotations?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Data annotations are attributes on the entity (<code>[Required]</code>, <code>[MaxLength]</code>) — simple and readable. The Fluent API configures the model in <code>OnModelCreating</code> — more powerful (composite keys, complex relationships, things annotations can't express) and keeps entities clean."</div>
+      <pre><code><span class="k">protected override void</span> OnModelCreating(<span class="t">ModelBuilder</span> mb) {
+   mb.Entity&lt;<span class="t">Order</span>&gt;()
+     .HasOne(o => o.Customer)
+     .WithMany(c => c.Orders)
+     .HasForeignKey(o => o.CustomerId);
+}</code></pre>`
+    },
+    { id:"relationships", title:"Relationships", q:"How do you configure 1:1, 1:many, many:many?",
+      html:`
+      <div class="ans"><b>Say this:</b> "One-to-many is the default with a navigation + foreign key. One-to-one uses <code>HasOne/WithOne</code>. Many-to-many since EF Core 5 works automatically with a skip navigation (EF creates the join table for you)."</div>
+      <pre><code><span class="c">// many-to-many (EF Core 5+): just declare both nav collections</span>
+<span class="k">public</span> <span class="t">ICollection</span>&lt;<span class="t">Tag</span>&gt; Tags { <span class="k">get</span>; <span class="k">set</span>; }     <span class="c">// on Post</span>
+<span class="k">public</span> <span class="t">ICollection</span>&lt;<span class="t">Post</span>&gt; Posts { <span class="k">get</span>; <span class="k">set</span>; }   <span class="c">// on Tag</span></code></pre>`
+    },
+    { id:"performance", title:"Performance tips", q:"How do you make EF queries fast?",
+      html:`
+      <ul>
+        <li><b>AsNoTracking</b> for read-only queries.</li>
+        <li><b>Project</b> with <code>Select</code> into DTOs — fetch only needed columns.</li>
+        <li><b>Include</b> to avoid N+1; <code>AsSplitQuery()</code> when a single query with many includes causes a huge cartesian join.</li>
+        <li><b>Paginate</b> with <code>Skip/Take</code> — never load whole tables.</li>
+        <li>Use <b>async</b> methods (<code>ToListAsync</code>) to free threads.</li>
+        <li><b>Batch</b> writes; one <code>SaveChanges</code> for many changes.</li>
+        <li>For hot paths, <b>compiled queries</b> or raw SQL.</li>
+      </ul>
+      <div class="gotcha"><span class="ic">⚠</span><span><code>AsSplitQuery()</code> fixes "cartesian explosion" — multiple <code>Include</code>s on collections can multiply rows; splitting into separate SQL queries is faster for large sets.</span></div>`
+    },
+    { id:"rawsql", title:"Raw SQL & stored procedures", q:"How do you run raw SQL or a stored procedure?",
+      html:`
+      <div class="ans"><b>Say this:</b> "When LINQ isn't enough or a tuned stored procedure exists, EF lets you drop to raw SQL with <code>FromSqlRaw</code>/<code>FromSqlInterpolated</code> (for queries) or <code>ExecuteSqlRaw</code> (for commands) — always parameterized to prevent SQL injection."</div>
+      <pre><code><span class="k">var</span> orders = ctx.Orders
+   .FromSqlInterpolated(<span class="s">$"EXEC GetOrders {customerId}"</span>)  <span class="c">// parameterized</span>
+   .ToList();</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>Use <code>FromSqlInterpolated</code> (or explicit parameters) — <b>never</b> string-concatenate values into <code>FromSqlRaw</code>, that's a SQL-injection hole. Ties to your stored-procedure optimization work.</span></div>`
+    },
+    { id:"queryfilters", title:"Global query filters", q:"What are global query filters?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Global query filters apply a WHERE condition automatically to every query for an entity — perfect for soft-delete or multi-tenant scoping, so you don't repeat the condition everywhere."</div>
+      <pre><code>mb.Entity&lt;<span class="t">Order</span>&gt;().HasQueryFilter(o => !o.IsDeleted);   <span class="c">// soft delete</span>
+<span class="c">// override when needed:</span>
+ctx.Orders.IgnoreQueryFilters().ToList();</code></pre>`
+    }
+  ];
+
+  const host=document.getElementById("topics"),toc=document.getElementById("tocList");
+  T.forEach((t,i)=>{const sec=document.createElement("section");sec.className="topic";sec.id=t.id;sec.innerHTML=`<h3><span class="idx">${String(i+1).padStart(2,'0')}</span>${t.title}</h3><p class="q">Q: ${t.q}</p>${t.html}`;host.appendChild(sec);const li=document.createElement("li");li.innerHTML=`<a href="#${t.id}">${t.title}</a>`;toc.appendChild(li);});
+  const countEl=document.getElementById("count"),noResult=document.getElementById("noresult");
+  function setCount(n){countEl.textContent=n+" topic"+(n===1?"":"s");}setCount(T.length);
+  document.getElementById("search").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();let s=0;document.querySelectorAll(".topic").forEach(sec=>{const m=!q||sec.textContent.toLowerCase().includes(q);sec.style.display=m?"":"none";if(m)s++;});setCount(s);noResult.style.display=s===0?"block":"none";});
+  const root=document.documentElement,tt=document.getElementById("themeToggle");
+  function cur(){return root.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}
+  tt.addEventListener("click",()=>root.setAttribute("data-theme",cur()==="dark"?"light":"dark"));
+</script>

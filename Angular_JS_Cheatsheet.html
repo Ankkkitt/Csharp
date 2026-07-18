@@ -1,0 +1,254 @@
+<style>
+  :root{
+    --bg:#EFF2F5;--surface:#FFFFFF;--surface-2:#E9EEF2;--code-bg:#0F1622;--code-text:#d6dee8;
+    --text:#0E1620;--heading:#060B12;--muted:#54626E;--border:#D6DDE4;
+    --accent:#0C8A84;--accent-strong:#0A716C;--accent-soft:rgba(12,138,132,.10);--accent-line:rgba(12,138,132,.28);
+    --kw:#c586c0;--str:#7ec699;--type:#4ec9b0;--num:#d19a66;--cmt:#6a7a8c;
+    --shadow:0 1px 2px rgba(14,22,32,.04),0 12px 34px -18px rgba(14,22,32,.22);
+    --mono:ui-monospace,"Cascadia Code","SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#0A0E15;--surface:#10161F;--surface-2:#161E2A;--code-bg:#060A11;--code-text:#cdd6e3;
+    --text:#DCE3EB;--heading:#F2F6FA;--muted:#8A97A5;--border:#1F2937;
+    --accent:#2AD3C9;--accent-strong:#46E0D6;--accent-soft:rgba(42,211,201,.12);--accent-line:rgba(42,211,201,.30);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -20px rgba(0,0,0,.7);}}
+  :root[data-theme="light"]{--bg:#EFF2F5;--surface:#FFFFFF;--surface-2:#E9EEF2;--code-bg:#0F1622;--code-text:#d6dee8;--text:#0E1620;--heading:#060B12;--muted:#54626E;--border:#D6DDE4;--accent:#0C8A84;--accent-strong:#0A716C;--accent-soft:rgba(12,138,132,.10);--accent-line:rgba(12,138,132,.28);--shadow:0 1px 2px rgba(14,22,32,.04),0 12px 34px -18px rgba(14,22,32,.22);}
+  :root[data-theme="dark"]{--bg:#0A0E15;--surface:#10161F;--surface-2:#161E2A;--code-bg:#060A11;--code-text:#cdd6e3;--text:#DCE3EB;--heading:#F2F6FA;--muted:#8A97A5;--border:#1F2937;--accent:#2AD3C9;--accent-strong:#46E0D6;--accent-soft:rgba(42,211,201,.12);--accent-line:rgba(42,211,201,.30);--shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -20px rgba(0,0,0,.7);}
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+  a{color:var(--accent);text-decoration:none;}
+  h1,h2,h3,h4{color:var(--heading);letter-spacing:-.02em;text-wrap:balance;}
+  code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:5px;color:var(--heading);}
+  pre{background:var(--code-bg);color:var(--code-text);border-radius:11px;padding:15px 17px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.6;margin:12px 0;border:1px solid rgba(255,255,255,.05);}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit;}
+  .k{color:var(--kw);} .s{color:var(--str);} .t{color:var(--type);} .n{color:var(--num);} .c{color:var(--cmt);font-style:italic;}
+  ::selection{background:var(--accent);color:var(--surface);}
+
+  header.top{position:sticky;top:0;z-index:60;backdrop-filter:saturate(1.4) blur(10px);background:color-mix(in srgb,var(--bg) 85%,transparent);border-bottom:1px solid var(--border);}
+  .top-inner{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:14px;}
+  .top .logo{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--heading);white-space:nowrap;}
+  .top .logo span{color:var(--accent);}
+  .search{flex:1;max-width:440px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px 12px;}
+  .search input{border:none;background:none;outline:none;color:var(--text);font-family:var(--sans);font-size:14px;width:100%;}
+  .search svg{width:15px;height:15px;color:var(--muted);flex:none;}
+  .count{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;margin-left:auto;}
+  .theme-toggle{border:1px solid var(--border);background:var(--surface);color:var(--muted);width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:14px;display:grid;place-items:center;flex:none;}
+  .theme-toggle:hover{color:var(--heading);border-color:var(--accent-line);}
+  @media (max-width:620px){.count{display:none;}}
+
+  .shell{max-width:1180px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:230px 1fr;gap:38px;align-items:start;}
+  @media (max-width:900px){.shell{grid-template-columns:1fr;}}
+  nav.toc{position:sticky;top:70px;align-self:start;padding:26px 0;max-height:calc(100vh - 80px);overflow-y:auto;}
+  @media (max-width:900px){nav.toc{display:none;}}
+  nav.toc .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;}
+  nav.toc ol{list-style:none;margin:0;padding:0;counter-reset:t;}
+  nav.toc li{counter-increment:t;}
+  nav.toc a{display:block;padding:5px 0 5px 26px;font-size:13.5px;color:var(--muted);border-left:2px solid transparent;position:relative;transition:color .15s,border-color .15s;}
+  nav.toc a::before{content:counter(t,decimal-leading-zero);position:absolute;left:0;font-family:var(--mono);font-size:10.5px;color:var(--accent);opacity:.7;top:7px;}
+  nav.toc a:hover{color:var(--heading);border-left-color:var(--accent-line);}
+
+  main.content{padding:30px 0 60px;min-width:0;}
+  .hero-c{margin-bottom:30px;}
+  .hero-c .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;}
+  .hero-c h1{font-size:clamp(26px,4vw,38px);margin:0 0 10px;font-weight:800;}
+  .hero-c p{color:var(--muted);margin:0;max-width:65ch;}
+
+  .topic{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow);scroll-margin-top:72px;}
+  .topic h3{margin:0 0 4px;font-size:19px;display:flex;align-items:baseline;gap:10px;}
+  .topic h3 .idx{font-family:var(--mono);font-size:13px;color:var(--accent);}
+  .cat{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid var(--accent-line);color:var(--accent);margin-left:8px;vertical-align:middle;}
+  .topic .q{font-style:italic;color:var(--muted);font-size:14px;margin:0 0 14px;border-left:2px solid var(--accent-line);padding-left:12px;}
+  .topic p{margin:10px 0;}
+  .ans{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:10px;padding:12px 15px;margin:14px 0;font-size:14.5px;}
+  .ans b{color:var(--heading);}
+  .topic ul{margin:10px 0;padding-left:20px;}
+  .topic li{margin:5px 0;font-size:14.5px;}
+  .gotcha{display:flex;gap:10px;background:var(--surface-2);border-radius:10px;padding:11px 14px;margin:14px 0;font-size:13.8px;}
+  .gotcha .ic{color:var(--accent);flex:none;font-weight:700;}
+  table.mini{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;}
+  table.mini th,table.mini td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top;}
+  table.mini th{font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+  table.mini td code{white-space:nowrap;}
+  .noresult{text-align:center;color:var(--muted);padding:40px;display:none;}
+
+  footer{border-top:1px solid var(--border);padding:24px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:20px;}
+</style>
+
+<header class="top">
+  <div class="top-inner">
+    <span class="logo">angular<span>.</span>js</span>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search" type="text" placeholder="Search… (e.g. closure, observable, lifecycle)" autocomplete="off">
+    </div>
+    <span class="count" id="count"></span>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">◐</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="toc"><p class="lbl">Topics</p><ol id="tocList"></ol></nav>
+  <main class="content">
+    <div class="hero-c">
+      <p class="eyebrow">Interview Reference · Angular &amp; JavaScript</p>
+      <h1>Angular &amp; JavaScript — answered</h1>
+      <p>The frontend half of full-stack: JavaScript fundamentals (closures, event loop, promises) and Angular (components, RxJS, lifecycle, forms). Each with a spoken one-liner, code, and the gotcha.</p>
+    </div>
+    <div id="topics"></div>
+    <div class="noresult" id="noresult">No topics match your search.</div>
+  </main>
+</div>
+<footer>Angular &amp; JavaScript cheat-sheet · built for Ankit Upadhyay · explain, don't memorize</footer>
+
+<script>
+  const T = [
+    { id:"var-let-const", title:"var / let / const & hoisting", cat:"JS", q:"Difference between var, let, const? What is hoisting?",
+      html:`
+      <div class="ans"><b>Say this:</b> "<code>var</code> is function-scoped and hoisted (initialized as undefined); <code>let</code> and <code>const</code> are block-scoped and live in a 'temporal dead zone' until declared. <code>const</code> can't be reassigned (though objects it points to can still mutate). Hoisting means declarations are moved to the top of their scope at compile time."</div>
+      <pre><code>console.log(a); <span class="c">// undefined (var hoisted)</span>
+<span class="k">var</span> a = <span class="n">1</span>;
+console.log(b); <span class="c">// ReferenceError (let in TDZ)</span>
+<span class="k">let</span> b = <span class="n">2</span>;</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>Prefer <code>const</code> by default, <code>let</code> when reassigning, avoid <code>var</code>. <code>const</code> arr can still <code>.push()</code> — it prevents reassignment, not mutation.</span></div>`
+    },
+    { id:"closures", title:"Closures", cat:"JS", q:"What is a closure? Give a use case.",
+      html:`
+      <div class="ans"><b>Say this:</b> "A closure is a function that remembers the variables from the scope where it was created, even after that scope has finished executing. It's how JavaScript does data privacy and stateful functions."</div>
+      <pre><code><span class="k">function</span> counter() {
+   <span class="k">let</span> count = <span class="n">0</span>;              <span class="c">// private</span>
+   <span class="k">return</span> () => ++count;      <span class="c">// closure keeps 'count' alive</span>
+}
+<span class="k">const</span> next = counter();
+next(); <span class="c">// 1</span>
+next(); <span class="c">// 2</span></code></pre>`
+    },
+    { id:"equality-this", title:"== vs === and this", cat:"JS", q:"== vs === ? How does 'this' work?",
+      html:`
+      <div class="ans"><b>Say this:</b> "<code>==</code> compares with type coercion; <code>===</code> compares value <i>and</i> type (always prefer it). <code>this</code> refers to the object that called the function — its value depends on how the function is called. Arrow functions don't have their own <code>this</code>; they inherit it from the enclosing scope."</div>
+      <pre><code><span class="n">0</span> == <span class="s">""</span>      <span class="c">// true  (coercion)</span>
+<span class="n">0</span> === <span class="s">""</span>     <span class="c">// false (different types)</span>
+<span class="k">null</span> == undefined  <span class="c">// true</span></code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>Arrow functions fixed the classic "<code>this</code> is undefined in a callback" bug because they capture the surrounding <code>this</code> lexically.</span></div>`
+    },
+    { id:"event-loop", title:"The event loop", cat:"JS", q:"Explain the JavaScript event loop.",
+      html:`
+      <div class="ans"><b>Say this:</b> "JavaScript is single-threaded. Synchronous code runs on the call stack. Async callbacks wait in queues: the event loop moves them onto the stack when it's empty. Microtasks (promise callbacks) run before macrotasks (setTimeout, I/O), so promises resolve before timers."</div>
+      <pre><code>console.log(<span class="s">"1"</span>);
+setTimeout(() => console.log(<span class="s">"2"</span>), <span class="n">0</span>);   <span class="c">// macrotask</span>
+Promise.resolve().then(() => console.log(<span class="s">"3"</span>)); <span class="c">// microtask</span>
+console.log(<span class="s">"4"</span>);
+<span class="c">// Output: 1, 4, 3, 2</span></code></pre>`
+    },
+    { id:"promises", title:"Promises vs async/await", cat:"JS", q:"Promises vs async/await? Callbacks?",
+      html:`
+      <div class="ans"><b>Say this:</b> "A Promise represents a future value (pending → fulfilled/rejected). <code>async/await</code> is syntactic sugar over promises that lets you write async code that reads like synchronous code, with try/catch for errors — avoiding 'callback hell'."</div>
+      <pre><code><span class="k">async function</span> load() {
+   <span class="k">try</span> {
+      <span class="k">const</span> res = <span class="k">await</span> fetch(url);
+      <span class="k">const</span> data = <span class="k">await</span> res.json();
+      <span class="k">return</span> data;
+   } <span class="k">catch</span> (e) { console.error(e); }
+}</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>Use <code>Promise.all([...])</code> to run independent async calls in parallel instead of awaiting them one-by-one (much faster).</span></div>`
+    },
+    { id:"typescript", title:"TypeScript basics", cat:"TS", q:"Why TypeScript? Interface vs type?",
+      html:`
+      <div class="ans"><b>Say this:</b> "TypeScript adds static typing on top of JavaScript, catching errors at compile time and improving tooling. <code>interface</code> defines object shapes and can be extended/merged; <code>type</code> is more flexible (unions, primitives, intersections). Generics enable reusable, type-safe code."</div>
+      <pre><code><span class="k">interface</span> <span class="t">User</span> { id: <span class="t">number</span>; name: <span class="t">string</span>; role?: <span class="t">string</span>; }
+<span class="k">type</span> <span class="t">Status</span> = <span class="s">"active"</span> | <span class="s">"inactive"</span>;   <span class="c">// union</span>
+<span class="k">function</span> first&lt;T&gt;(arr: T[]): T { <span class="k">return</span> arr[<span class="n">0</span>]; } <span class="c">// generic</span></code></pre>`
+    },
+    { id:"components", title:"Components, modules & lifecycle", cat:"Angular", q:"Lifecycle hooks — order and purpose of ngOnInit?",
+      html:`
+      <div class="ans"><b>Say this:</b> "A component is a class with a template and metadata (<code>@Component</code>). Angular runs lifecycle hooks as it creates, updates, and destroys components. <code>ngOnInit</code> runs once after the first data-bound inputs are set — the right place for initialization like API calls (not the constructor)."</div>
+      <table class="mini"><tr><th>Hook</th><th>When</th></tr>
+      <tr><td><code>ngOnChanges</code></td><td>On @Input change</td></tr>
+      <tr><td><code>ngOnInit</code></td><td>Once, after first inputs (init logic)</td></tr>
+      <tr><td><code>ngAfterViewInit</code></td><td>After view + child views render</td></tr>
+      <tr><td><code>ngOnDestroy</code></td><td>Before destroy (cleanup, unsubscribe)</td></tr></table>
+      <div class="gotcha"><span class="ic">⚠</span><span>Do API calls in <code>ngOnInit</code>, not the constructor (constructor is for DI only). Always unsubscribe from Observables in <code>ngOnDestroy</code> to prevent memory leaks.</span></div>`
+    },
+    { id:"binding", title:"Data binding", cat:"Angular", q:"What are the four types of data binding?",
+      html:`
+      <table class="mini"><tr><th>Type</th><th>Syntax</th><th>Direction</th></tr>
+      <tr><td>Interpolation</td><td><code>{{ value }}</code></td><td>Component → View</td></tr>
+      <tr><td>Property</td><td><code>[prop]="value"</code></td><td>Component → View</td></tr>
+      <tr><td>Event</td><td><code>(click)="fn()"</code></td><td>View → Component</td></tr>
+      <tr><td>Two-way</td><td><code>[(ngModel)]="value"</code></td><td>Both</td></tr></table>
+      <div class="gotcha"><span class="ic">⚠</span><span>Two-way binding <code>[(ngModel)]</code> ("banana in a box") is just property binding + event binding combined.</span></div>`
+    },
+    { id:"directives", title:"Directives", cat:"Angular", q:"Structural vs attribute directives?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Structural directives change the DOM layout by adding/removing elements — <code>*ngIf</code>, <code>*ngFor</code>, <code>*ngSwitch</code> (the <code>*</code> signals structural). Attribute directives change appearance/behavior of an existing element — <code>ngClass</code>, <code>ngStyle</code>, or custom ones."</div>
+      <pre><code>&lt;div *<span class="t">ngIf</span>=<span class="s">"loaded"</span>&gt;...&lt;/div&gt;
+&lt;li *<span class="t">ngFor</span>=<span class="s">"let item of items; trackBy: trackId"</span>&gt;{{item.name}}&lt;/li&gt;</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>Use <code>trackBy</code> with <code>*ngFor</code> on large lists — without it Angular re-renders every row on change instead of just the changed ones.</span></div>`
+    },
+    { id:"services-di", title:"Services & Dependency Injection", cat:"Angular", q:"How does DI work in Angular?",
+      html:`
+      <div class="ans"><b>Say this:</b> "A service is a reusable class for logic/data shared across components (e.g. an API service). Angular's DI injects services via the constructor. <code>@Injectable({ providedIn: 'root' })</code> makes it a singleton available app-wide."</div>
+      <pre><code>@<span class="t">Injectable</span>({ providedIn: <span class="s">'root'</span> })
+<span class="k">export class</span> <span class="t">OrderService</span> {
+   <span class="k">constructor</span>(<span class="k">private</span> http: <span class="t">HttpClient</span>) {}
+   getOrders() { <span class="k">return</span> <span class="k">this</span>.http.get(<span class="s">'/api/orders'</span>); }
+}</code></pre>`
+    },
+    { id:"rxjs", title:"RxJS & Observables", cat:"Angular", q:"Observable vs Promise? Subject vs BehaviorSubject?",
+      html:`
+      <div class="ans"><b>Say this:</b> "An Observable is a stream of multiple values over time that you subscribe to — lazy and cancellable, unlike a Promise which is a single future value. RxJS operators (<code>map</code>, <code>filter</code>, <code>switchMap</code>) transform streams. A Subject is both observable and observer (multicast); a BehaviorSubject also stores and emits the latest value to new subscribers."</div>
+      <table class="mini"><tr><th>Observable</th><th>Promise</th></tr>
+      <tr><td>0..many values over time</td><td>Single value</td></tr>
+      <tr><td>Lazy, cancellable (unsubscribe)</td><td>Eager, not cancellable</td></tr></table>
+      <div class="gotcha"><span class="ic">⚠</span><span><code>switchMap</code> cancels the previous inner request — ideal for type-ahead search. Prefer the <code>async</code> pipe in templates; it auto-unsubscribes.</span></div>`
+    },
+    { id:"http", title:"HttpClient & interceptors", cat:"Angular", q:"How do you call APIs and add auth headers?",
+      html:`
+      <div class="ans"><b>Say this:</b> "<code>HttpClient</code> returns Observables for HTTP calls. An HTTP interceptor sits in the pipeline and can modify every request/response — perfect for attaching JWT auth headers, logging, or global error handling in one place."</div>
+      <pre><code>intercept(req, next) {
+   <span class="k">const</span> authReq = req.clone({
+      setHeaders: { Authorization: <span class="s">`Bearer ${token}`</span> }
+   });
+   <span class="k">return</span> next.handle(authReq);
+}</code></pre>`
+    },
+    { id:"routing", title:"Routing, guards & lazy loading", cat:"Angular", q:"How do routing guards and lazy loading work?",
+      html:`
+      <div class="ans"><b>Say this:</b> "The Angular router maps URLs to components. Route guards (<code>CanActivate</code>) protect routes — e.g. redirect unauthenticated users. Lazy loading loads a feature module only when its route is visited, shrinking the initial bundle and speeding up first load."</div>
+      <pre><code>{ path: <span class="s">'admin'</span>,
+  loadChildren: () => <span class="k">import</span>(<span class="s">'./admin/admin.module'</span>).then(m => m.<span class="t">AdminModule</span>),
+  canActivate: [<span class="t">AuthGuard</span>] }</code></pre>`
+    },
+    { id:"forms", title:"Forms: template vs reactive", cat:"Angular", q:"Template-driven vs reactive forms — when each?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Template-driven forms are simple and defined in the HTML with <code>ngModel</code> — good for small forms. Reactive forms are defined in the component with <code>FormGroup</code>/<code>FormControl</code> — more scalable, testable, and better for complex validation and dynamic forms."</div>
+      <pre><code><span class="c">// reactive</span>
+form = <span class="k">this</span>.fb.group({
+   email: [<span class="s">''</span>, [<span class="t">Validators</span>.required, <span class="t">Validators</span>.email]],
+   qty:   [<span class="n">1</span>, <span class="t">Validators</span>.min(<span class="n">1</span>)]
+});</code></pre>`
+    },
+    { id:"change-detection", title:"Change detection", cat:"Angular", q:"What is change detection and how does OnPush help?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Change detection is how Angular keeps the view in sync with the data. By default it checks the whole component tree on every event. <code>ChangeDetectionStrategy.OnPush</code> tells Angular to only re-check a component when its @Input reference changes or an event fires inside it — a big performance win for large apps."</div>
+      <div class="gotcha"><span class="ic">⚠</span><span>OnPush works best with <b>immutable data</b> — replace objects rather than mutating them, so the reference changes and Angular detects it.</span></div>`
+    },
+    { id:"pipes", title:"Pipes", cat:"Angular", q:"What are pipes? Pure vs impure?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Pipes transform data in templates — <code>date</code>, <code>currency</code>, <code>uppercase</code>, <code>async</code>. Pure pipes (default) only re-run when the input reference changes (fast); impure pipes run on every change-detection cycle (use sparingly)."</div>
+      <pre><code>&#123;&#123; price | currency:<span class="s">'INR'</span> &#125;&#125;
+&#123;&#123; date | date:<span class="s">'shortDate'</span> &#125;&#125;
+&#123;&#123; data$ | async &#125;&#125;   <span class="c">// subscribes &amp; auto-unsubscribes</span></code></pre>`
+    }
+  ];
+
+  const host=document.getElementById("topics"),toc=document.getElementById("tocList");
+  T.forEach((t,i)=>{const sec=document.createElement("section");sec.className="topic";sec.id=t.id;const cat=t.cat?`<span class="cat">${t.cat}</span>`:"";sec.innerHTML=`<h3><span class="idx">${String(i+1).padStart(2,'0')}</span>${t.title}${cat}</h3><p class="q">Q: ${t.q}</p>${t.html}`;host.appendChild(sec);const li=document.createElement("li");li.innerHTML=`<a href="#${t.id}">${t.title}</a>`;toc.appendChild(li);});
+  const countEl=document.getElementById("count"),noResult=document.getElementById("noresult");
+  function setCount(n){countEl.textContent=n+" topic"+(n===1?"":"s");}setCount(T.length);
+  document.getElementById("search").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();let s=0;document.querySelectorAll(".topic").forEach(sec=>{const m=!q||sec.textContent.toLowerCase().includes(q);sec.style.display=m?"":"none";if(m)s++;});setCount(s);noResult.style.display=s===0?"block":"none";});
+  const root=document.documentElement,tt=document.getElementById("themeToggle");
+  function cur(){return root.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}
+  tt.addEventListener("click",()=>root.setAttribute("data-theme",cur()==="dark"?"light":"dark"));
+</script>

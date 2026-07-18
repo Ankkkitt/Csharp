@@ -1,0 +1,169 @@
+<style>
+  :root{
+    --bg:#EFF2F5;--surface:#FFFFFF;--surface-2:#E9EEF2;
+    --text:#0E1620;--heading:#060B12;--muted:#54626E;--border:#D6DDE4;
+    --accent:#0C8A84;--accent-strong:#0A716C;--accent-soft:rgba(12,138,132,.10);--accent-line:rgba(12,138,132,.28);
+    --shadow:0 1px 2px rgba(14,22,32,.04),0 14px 36px -20px rgba(14,22,32,.22);
+    --mono:ui-monospace,"Cascadia Code","SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --maxw:1080px;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#0A0E15;--surface:#10161F;--surface-2:#161E2A;--text:#DCE3EB;--heading:#F2F6FA;
+    --muted:#8A97A5;--border:#1F2937;--accent:#2AD3C9;--accent-strong:#46E0D6;
+    --accent-soft:rgba(42,211,201,.12);--accent-line:rgba(42,211,201,.30);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 44px -22px rgba(0,0,0,.7);}}
+  :root[data-theme="light"]{--bg:#EFF2F5;--surface:#FFFFFF;--surface-2:#E9EEF2;--text:#0E1620;--heading:#060B12;--muted:#54626E;--border:#D6DDE4;--accent:#0C8A84;--accent-strong:#0A716C;--accent-soft:rgba(12,138,132,.10);--accent-line:rgba(12,138,132,.28);--shadow:0 1px 2px rgba(14,22,32,.04),0 14px 36px -20px rgba(14,22,32,.22);}
+  :root[data-theme="dark"]{--bg:#0A0E15;--surface:#10161F;--surface-2:#161E2A;--text:#DCE3EB;--heading:#F2F6FA;--muted:#8A97A5;--border:#1F2937;--accent:#2AD3C9;--accent-strong:#46E0D6;--accent-soft:rgba(42,211,201,.12);--accent-line:rgba(42,211,201,.30);--shadow:0 1px 2px rgba(0,0,0,.4),0 18px 44px -22px rgba(0,0,0,.7);}
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+  a{color:inherit;text-decoration:none;}
+  h1,h2,h3,h4{color:var(--heading);letter-spacing:-.02em;text-wrap:balance;margin:0;}
+  ::selection{background:var(--accent);color:var(--surface);}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px;}
+  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;display:flex;align-items:center;gap:10px;}
+  .eyebrow::before{content:"";width:22px;height:1px;background:var(--accent-line);}
+
+  header.nav{position:sticky;top:0;z-index:50;backdrop-filter:saturate(1.4) blur(10px);background:color-mix(in srgb,var(--bg) 84%,transparent);border-bottom:1px solid var(--border);}
+  .nav-inner{max-width:var(--maxw);margin:0 auto;padding:13px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+  .brand{font-family:var(--mono);font-weight:700;font-size:15px;color:var(--heading);}
+  .brand span{color:var(--accent);}
+  .theme-toggle{border:1px solid var(--border);background:var(--surface);color:var(--muted);width:36px;height:36px;border-radius:9px;cursor:pointer;font-size:15px;display:grid;place-items:center;}
+  .theme-toggle:hover{color:var(--heading);border-color:var(--accent-line);}
+
+  .hero{padding:64px 0 34px;position:relative;overflow:hidden;}
+  .hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 70% 60% at 80% 0%,#000 0%,transparent 70%);opacity:.5;pointer-events:none;}
+  .hero h1{font-size:clamp(30px,5vw,50px);line-height:1.05;margin:0 0 16px;font-weight:800;position:relative;}
+  .hero h1 .accent{color:var(--accent);}
+  .hero p{font-size:18px;color:var(--muted);max-width:60ch;margin:0;position:relative;}
+  .hero .stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:26px;position:relative;}
+  .hero .stat .n{font-family:var(--mono);font-size:26px;font-weight:700;color:var(--heading);letter-spacing:-.03em;}
+  .hero .stat .l{font-size:12.5px;color:var(--muted);}
+
+  section.block{padding:34px 0;}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap;}
+  .sec-head h2{font-size:20px;font-weight:750;}
+  .sec-head .hint{font-size:13px;color:var(--muted);}
+
+  /* feature card (start here) */
+  .feature{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:26px;box-shadow:var(--shadow);transition:border-color .18s,transform .18s;}
+  .feature:hover{border-color:var(--accent-line);transform:translateY(-2px);}
+  .feature .ico{font-size:30px;}
+  .feature h3{font-size:20px;margin-bottom:6px;}
+  .feature p{margin:0;color:var(--muted);font-size:15px;max-width:60ch;}
+  .feature .go{font-family:var(--mono);font-size:13px;color:var(--accent);white-space:nowrap;border:1px solid var(--accent-line);border-radius:10px;padding:10px 16px;}
+  @media (max-width:640px){.feature{grid-template-columns:1fr;}.feature .go{justify-self:start;}}
+
+  /* grid of cards */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  @media (max-width:820px){.grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:520px){.grid{grid-template-columns:1fr;}}
+  .card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:var(--shadow);transition:border-color .18s,transform .18s;min-height:150px;}
+  .card:hover{border-color:var(--accent-line);transform:translateY(-3px);}
+  .card .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .card .ico{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:20px;}
+  .card .badge{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:20px;padding:3px 9px;}
+  .card h4{font-size:16px;margin-bottom:5px;}
+  .card p{margin:0;font-size:13px;color:var(--muted);flex:1;}
+  .card .arrow{margin-top:12px;font-family:var(--mono);font-size:12.5px;color:var(--accent);}
+
+  .callout{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:12px;padding:15px 18px;font-size:14px;margin-top:8px;}
+  .callout b{color:var(--heading);}
+
+  footer.foot{border-top:1px solid var(--border);padding:26px 0 44px;margin-top:24px;}
+  .foot-inner{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:12.5px;color:var(--muted);}
+</style>
+
+<header class="nav">
+  <div class="nav-inner">
+    <span class="brand">prep<span>.</span>hub</span>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">◐</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Ankit Upadhyay · Interview Preparation</p>
+      <h1>Everything in <span class="accent">one place</span>.</h1>
+      <p>Your complete interview-prep library — the study plan, all cheat-sheets, and your career assets. Click any card to open it. Tip: bookmark this page.</p>
+      <div class="stats">
+        <div class="stat"><div class="n">8</div><div class="l">Cheat-sheets</div></div>
+        <div class="stat"><div class="n">125+</div><div class="l">Answered questions</div></div>
+        <div class="stat"><div class="n">70+</div><div class="l">DSA problems</div></div>
+        <div class="stat"><div class="n">8-wk</div><div class="l">Study plan</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- START HERE -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head"><h2>▸ Start here</h2><span class="hint">The backbone of your prep</span></div>
+      <a class="feature" href="InterviewPrep.html">
+        <div>
+          <div class="ico">🎯</div>
+          <h3>8-Week Interview Prep Roadmap &amp; Tracker</h3>
+          <p>Your week-by-week schedule, daily routine, 9 study tracks with checkboxes (progress saves automatically), a non-FAANG DSA practice set, STAR stories, and resources. Work through this and tick topics as you master them.</p>
+        </div>
+        <span class="go">Open plan →</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- CHEAT SHEETS -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head"><h2>▸ Cheat-sheets</h2><span class="hint">Answers · code · gotchas · searchable</span></div>
+      <div class="grid" id="cheatGrid"></div>
+      <div class="callout">💡 <b>How to study a cheat-sheet:</b> read the "Say this:" line aloud, understand the code, and remember the ⚠️ gotcha — that's the follow-up interviewers use. Each page has a search box (top) and a topic list (sidebar).</div>
+    </div>
+  </section>
+
+  <!-- CAREER ASSETS -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head"><h2>▸ Career assets</h2><span class="hint">Apply &amp; get shortlisted</span></div>
+      <div class="grid" id="assetGrid"></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <span>Interview Prep Hub · Ankit Upadhyay</span>
+      <span style="color:var(--accent)">Consistency &gt; intensity. Show up daily.</span>
+    </div>
+  </footer>
+</main>
+
+<script>
+  const CHEATS = [
+    {icon:"📘", title:"C# &amp; .NET Fundamentals", n:"20 topics", desc:"Value/ref types, async/await, LINQ, GC, DI lifetimes, boxing, delegates.", href:"CSharp_Cheatsheet.html"},
+    {icon:"🧮", title:"SQL &amp; Databases", n:"17 topics", desc:"Joins, indexes, window functions, ACID &amp; isolation, Nth-salary, duplicates.", href:"SQL_Cheatsheet.html"},
+    {icon:"🌐", title:"ASP.NET Core &amp; Web API", n:"16 topics", desc:"Pipeline, middleware, DI, REST, JWT, caching, filters, versioning.", href:"AspNetCore_Cheatsheet.html"},
+    {icon:"🧱", title:"OOP, SOLID &amp; Patterns", n:"17 topics", desc:"4 pillars, all 5 SOLID, Singleton, Factory, Repository, Strategy, CQRS.", href:"OOP_DesignPatterns_Cheatsheet.html"},
+    {icon:"🗄️", title:"Entity Framework Core", n:"12 topics", desc:"Change tracking, loading, N+1, AsNoTracking, concurrency, performance.", href:"EFCore_Cheatsheet.html"},
+    {icon:"🕸️", title:"Microservices &amp; Architecture", n:"14 topics", desc:"Comms, resilience, Saga, gateway, Docker/K8s, SignalR, Redis, CAP.", href:"Microservices_Cheatsheet.html"},
+    {icon:"🎨", title:"Angular &amp; JavaScript", n:"17 topics", desc:"Closures, event loop, promises, components, RxJS, lifecycle, forms.", href:"Angular_JS_Cheatsheet.html"},
+    {icon:"📐", title:"System Design (LLD + HLD)", n:"12 topics", desc:"Framework, parking lot, rate limiter, URL shortener, scaling, caching.", href:"SystemDesign_Cheatsheet.html"},
+  ];
+  const ASSETS = [
+    {icon:"📄", title:"Resume", n:"ATS-ready", desc:"Open, then Ctrl+P → Save as PDF (Margins: None). Your polished, keyword-optimized resume.", href:"Resume_New.html"},
+    {icon:"💼", title:"Portfolio", n:"Web page", desc:"Your personal portfolio site — performance-engineer identity with live metrics.", href:"Portfolio.html"},
+    {icon:"🐙", title:"GitHub Profile README", n:"Markdown", desc:"Paste into your github.com/Ankkkitt profile repo to refresh your GitHub page.", href:"GitHub_Profile_README.md"},
+  ];
+  function card(c){
+    return `<a class="card" href="${c.href}">
+      <div class="top"><div class="ico">${c.icon}</div><span class="badge">${c.n}</span></div>
+      <h4>${c.title}</h4><p>${c.desc}</p>
+      <div class="arrow">Open →</div>
+    </a>`;
+  }
+  document.getElementById("cheatGrid").innerHTML = CHEATS.map(card).join("");
+  document.getElementById("assetGrid").innerHTML = ASSETS.map(card).join("");
+
+  const root=document.documentElement,tt=document.getElementById("themeToggle");
+  function cur(){return root.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}
+  tt.addEventListener("click",()=>root.setAttribute("data-theme",cur()==="dark"?"light":"dark"));
+</script>

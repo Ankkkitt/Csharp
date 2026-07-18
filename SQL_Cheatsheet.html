@@ -1,0 +1,283 @@
+<style>
+  :root{
+    --bg:#EFF2F5;--surface:#FFFFFF;--surface-2:#E9EEF2;--code-bg:#0F1622;--code-text:#d6dee8;
+    --text:#0E1620;--heading:#060B12;--muted:#54626E;--border:#D6DDE4;
+    --accent:#0C8A84;--accent-strong:#0A716C;--accent-soft:rgba(12,138,132,.10);--accent-line:rgba(12,138,132,.28);
+    --kw:#c586c0;--str:#7ec699;--type:#4ec9b0;--num:#d19a66;--cmt:#6a7a8c;
+    --shadow:0 1px 2px rgba(14,22,32,.04),0 12px 34px -18px rgba(14,22,32,.22);
+    --mono:ui-monospace,"Cascadia Code","SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#0A0E15;--surface:#10161F;--surface-2:#161E2A;--code-bg:#060A11;--code-text:#cdd6e3;
+    --text:#DCE3EB;--heading:#F2F6FA;--muted:#8A97A5;--border:#1F2937;
+    --accent:#2AD3C9;--accent-strong:#46E0D6;--accent-soft:rgba(42,211,201,.12);--accent-line:rgba(42,211,201,.30);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -20px rgba(0,0,0,.7);}}
+  :root[data-theme="light"]{--bg:#EFF2F5;--surface:#FFFFFF;--surface-2:#E9EEF2;--code-bg:#0F1622;--code-text:#d6dee8;--text:#0E1620;--heading:#060B12;--muted:#54626E;--border:#D6DDE4;--accent:#0C8A84;--accent-strong:#0A716C;--accent-soft:rgba(12,138,132,.10);--accent-line:rgba(12,138,132,.28);--shadow:0 1px 2px rgba(14,22,32,.04),0 12px 34px -18px rgba(14,22,32,.22);}
+  :root[data-theme="dark"]{--bg:#0A0E15;--surface:#10161F;--surface-2:#161E2A;--code-bg:#060A11;--code-text:#cdd6e3;--text:#DCE3EB;--heading:#F2F6FA;--muted:#8A97A5;--border:#1F2937;--accent:#2AD3C9;--accent-strong:#46E0D6;--accent-soft:rgba(42,211,201,.12);--accent-line:rgba(42,211,201,.30);--shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -20px rgba(0,0,0,.7);}
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+  a{color:var(--accent);text-decoration:none;}
+  h1,h2,h3,h4{color:var(--heading);letter-spacing:-.02em;text-wrap:balance;}
+  code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:5px;color:var(--heading);}
+  pre{background:var(--code-bg);color:var(--code-text);border-radius:11px;padding:15px 17px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.6;margin:12px 0;border:1px solid rgba(255,255,255,.05);}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit;}
+  .k{color:var(--kw);} .s{color:var(--str);} .t{color:var(--type);} .n{color:var(--num);} .c{color:var(--cmt);font-style:italic;}
+  ::selection{background:var(--accent);color:var(--surface);}
+
+  header.top{position:sticky;top:0;z-index:60;backdrop-filter:saturate(1.4) blur(10px);background:color-mix(in srgb,var(--bg) 85%,transparent);border-bottom:1px solid var(--border);}
+  .top-inner{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:14px;}
+  .top .logo{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--heading);white-space:nowrap;}
+  .top .logo span{color:var(--accent);}
+  .search{flex:1;max-width:440px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px 12px;}
+  .search input{border:none;background:none;outline:none;color:var(--text);font-family:var(--sans);font-size:14px;width:100%;}
+  .search svg{width:15px;height:15px;color:var(--muted);flex:none;}
+  .count{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;margin-left:auto;}
+  .theme-toggle{border:1px solid var(--border);background:var(--surface);color:var(--muted);width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:14px;display:grid;place-items:center;flex:none;}
+  .theme-toggle:hover{color:var(--heading);border-color:var(--accent-line);}
+  @media (max-width:620px){.count{display:none;}}
+
+  .shell{max-width:1180px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:230px 1fr;gap:38px;align-items:start;}
+  @media (max-width:900px){.shell{grid-template-columns:1fr;}}
+  nav.toc{position:sticky;top:70px;align-self:start;padding:26px 0;max-height:calc(100vh - 80px);overflow-y:auto;}
+  @media (max-width:900px){nav.toc{display:none;}}
+  nav.toc .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;}
+  nav.toc ol{list-style:none;margin:0;padding:0;counter-reset:t;}
+  nav.toc li{counter-increment:t;}
+  nav.toc a{display:block;padding:5px 0 5px 26px;font-size:13.5px;color:var(--muted);border-left:2px solid transparent;position:relative;transition:color .15s,border-color .15s;}
+  nav.toc a::before{content:counter(t,decimal-leading-zero);position:absolute;left:0;font-family:var(--mono);font-size:10.5px;color:var(--accent);opacity:.7;top:7px;}
+  nav.toc a:hover{color:var(--heading);border-left-color:var(--accent-line);}
+
+  main.content{padding:30px 0 60px;min-width:0;}
+  .hero-c{margin-bottom:30px;}
+  .hero-c .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;}
+  .hero-c h1{font-size:clamp(26px,4vw,38px);margin:0 0 10px;font-weight:800;}
+  .hero-c p{color:var(--muted);margin:0;max-width:65ch;}
+
+  .topic{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow);scroll-margin-top:72px;}
+  .topic h3{margin:0 0 4px;font-size:19px;display:flex;align-items:baseline;gap:10px;}
+  .topic h3 .idx{font-family:var(--mono);font-size:13px;color:var(--accent);}
+  .topic .q{font-style:italic;color:var(--muted);font-size:14px;margin:0 0 14px;border-left:2px solid var(--accent-line);padding-left:12px;}
+  .topic p{margin:10px 0;}
+  .ans{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:10px;padding:12px 15px;margin:14px 0;font-size:14.5px;}
+  .ans b{color:var(--heading);}
+  .topic ul{margin:10px 0;padding-left:20px;}
+  .topic li{margin:5px 0;font-size:14.5px;}
+  .gotcha{display:flex;gap:10px;background:var(--surface-2);border-radius:10px;padding:11px 14px;margin:14px 0;font-size:13.8px;}
+  .gotcha .ic{color:var(--accent);flex:none;font-weight:700;}
+  table.mini{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;}
+  table.mini th,table.mini td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top;}
+  table.mini th{font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+  table.mini td code{white-space:nowrap;}
+  .noresult{text-align:center;color:var(--muted);padding:40px;display:none;}
+
+  footer{border-top:1px solid var(--border);padding:24px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:20px;}
+</style>
+
+<header class="top">
+  <div class="top-inner">
+    <span class="logo">SQL<span>.</span>cheatsheet</span>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search" type="text" placeholder="Search topics… (e.g. join, index, isolation)" autocomplete="off">
+    </div>
+    <span class="count" id="count"></span>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">◐</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="toc"><p class="lbl">Topics</p><ol id="tocList"></ol></nav>
+  <main class="content">
+    <div class="hero-c">
+      <p class="eyebrow">Interview Reference · SQL &amp; Databases</p>
+      <h1>SQL — answered</h1>
+      <p>Interview-ready answers for the SQL round: joins, indexes, window functions, transactions, and the classic query puzzles — each with a spoken one-liner, runnable SQL, and the gotcha interviewers probe. Examples use SQL Server (T-SQL) syntax.</p>
+    </div>
+    <div id="topics"></div>
+    <div class="noresult" id="noresult">No topics match your search.</div>
+  </main>
+</div>
+<footer>SQL cheat-sheet · built for Ankit Upadhyay · explain, don't memorize</footer>
+
+<script>
+  const T = [
+    { id:"joins", title:"Joins", q:"Explain the join types with a use case.",
+      html:`
+      <div class="ans"><b>Say this:</b> "A join combines rows from two tables on a related column. INNER returns only matching rows; LEFT returns all left rows plus matches (NULLs where none); RIGHT is the mirror; FULL returns all rows from both; CROSS is a cartesian product; SELF joins a table to itself."</div>
+      <table class="mini"><tr><th>Join</th><th>Returns</th></tr>
+      <tr><td><code>INNER</code></td><td>Only rows matching in both tables</td></tr>
+      <tr><td><code>LEFT</code></td><td>All left rows + matches (NULL if none)</td></tr>
+      <tr><td><code>RIGHT</code></td><td>All right rows + matches</td></tr>
+      <tr><td><code>FULL OUTER</code></td><td>All rows from both, matched where possible</td></tr>
+      <tr><td><code>CROSS</code></td><td>Every combination (cartesian)</td></tr>
+      <tr><td><code>SELF</code></td><td>Table joined to itself (e.g. employee→manager)</td></tr></table>
+      <pre><code><span class="k">SELECT</span> c.Name, o.Total
+<span class="k">FROM</span> Customers c
+<span class="k">LEFT JOIN</span> Orders o <span class="k">ON</span> o.CustomerId = c.Id;   <span class="c">-- customers with or without orders</span></code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>Filtering an outer join in <code>WHERE</code> on the right table turns it into an INNER join (NULLs get filtered out). Put that condition in the <code>ON</code> clause instead.</span></div>`
+    },
+    { id:"groupby", title:"GROUP BY, HAVING & aggregates", q:"WHERE vs HAVING?",
+      html:`
+      <div class="ans"><b>Say this:</b> "<code>WHERE</code> filters rows before grouping; <code>HAVING</code> filters groups after aggregation. Aggregate functions like <code>COUNT/SUM/AVG/MIN/MAX</code> can only be filtered with HAVING."</div>
+      <pre><code><span class="k">SELECT</span> CustomerId, <span class="k">COUNT</span>(*) <span class="k">AS</span> Orders, <span class="k">SUM</span>(Total) <span class="k">AS</span> Spent
+<span class="k">FROM</span> Orders
+<span class="k">WHERE</span> Status = <span class="s">'Paid'</span>          <span class="c">-- filters rows first</span>
+<span class="k">GROUP BY</span> CustomerId
+<span class="k">HAVING</span> <span class="k">SUM</span>(Total) &gt; <span class="n">1000</span>;      <span class="c">-- filters groups after</span></code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>Every non-aggregated column in the SELECT must appear in <code>GROUP BY</code>. Logical run order: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY.</span></div>`
+    },
+    { id:"subquery-cte", title:"Subqueries & CTEs", q:"When would you use a CTE?",
+      html:`
+      <div class="ans"><b>Say this:</b> "A subquery is a query nested inside another. A CTE (<code>WITH</code>) is a named temporary result set that makes complex queries readable and can be referenced multiple times — and it supports recursion for hierarchies."</div>
+      <pre><code><span class="k">WITH</span> RankedOrders <span class="k">AS</span> (
+    <span class="k">SELECT</span> *, <span class="k">ROW_NUMBER</span>() <span class="k">OVER</span>(<span class="k">PARTITION BY</span> CustomerId <span class="k">ORDER BY</span> Total <span class="k">DESC</span>) rn
+    <span class="k">FROM</span> Orders
+)
+<span class="k">SELECT</span> * <span class="k">FROM</span> RankedOrders <span class="k">WHERE</span> rn = <span class="n">1</span>;   <span class="c">-- top order per customer</span></code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>A <b>correlated subquery</b> runs once per outer row (can be slow). CTEs are not always materialized — they're often inlined, so they don't automatically improve performance.</span></div>`
+    },
+    { id:"window", title:"Window functions", q:"Difference between ROW_NUMBER, RANK, DENSE_RANK?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Window functions compute across a set of rows related to the current row without collapsing them (unlike GROUP BY). <code>ROW_NUMBER</code> gives a unique sequential number; <code>RANK</code> leaves gaps after ties; <code>DENSE_RANK</code> doesn't leave gaps."</div>
+      <table class="mini"><tr><th>Values</th><th>ROW_NUMBER</th><th>RANK</th><th>DENSE_RANK</th></tr>
+      <tr><td>100, 100, 90</td><td>1, 2, 3</td><td>1, 1, 3</td><td>1, 1, 2</td></tr></table>
+      <pre><code><span class="k">SELECT</span> Name, Dept, Salary,
+   <span class="k">RANK</span>() <span class="k">OVER</span>(<span class="k">PARTITION BY</span> Dept <span class="k">ORDER BY</span> Salary <span class="k">DESC</span>) <span class="k">AS</span> DeptRank
+<span class="k">FROM</span> Employees;</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>Window functions run <b>after</b> WHERE/GROUP BY — you can't reference their alias in WHERE. Wrap in a CTE/subquery to filter on <code>DeptRank</code>.</span></div>`
+    },
+    { id:"indexes", title:"Indexes", q:"Clustered vs non-clustered? When do indexes hurt?",
+      html:`
+      <div class="ans"><b>Say this:</b> "An index speeds up reads by avoiding full table scans. A <b>clustered</b> index defines the physical order of the table — one per table (usually the primary key). A <b>non-clustered</b> index is a separate structure with pointers to the rows — you can have many. A <b>covering</b> index includes all columns a query needs, so it never touches the table."</div>
+      <table class="mini"><tr><th>Clustered</th><th>Non-clustered</th></tr>
+      <tr><td>Sorts the actual table data</td><td>Separate structure + row pointers</td></tr>
+      <tr><td>One per table</td><td>Many per table</td></tr>
+      <tr><td>Faster range scans</td><td>Good for lookups on other columns</td></tr></table>
+      <div class="gotcha"><span class="ic">⚠</span><span>Indexes <b>slow down</b> INSERT/UPDATE/DELETE (every write must maintain them) and use storage. Don't over-index write-heavy tables. Also, functions on an indexed column (<code>WHERE YEAR(date)=2024</code>) prevent the index from being used — this is called being "non-sargable".</span></div>`
+    },
+    { id:"optimize", title:"Query optimization", q:"How do you optimize a slow query?",
+      html:`
+      <div class="ans"><b>Say this:</b> "First look at the <b>execution plan</b> to find scans, expensive sorts, or key lookups. Then: add/adjust indexes, select only needed columns (avoid <code>SELECT *</code>), make predicates sargable, filter early, avoid N+1 patterns, and consider covering indexes."</div>
+      <ul>
+        <li>Read the <b>actual execution plan</b> — look for Table Scan vs Index Seek.</li>
+        <li>Avoid <code>SELECT *</code>; return only needed columns.</li>
+        <li>Keep predicates <b>sargable</b> (no functions on indexed columns).</li>
+        <li>Add covering / composite indexes for hot queries.</li>
+        <li>Update statistics; watch for parameter sniffing.</li>
+        <li>Replace correlated subqueries with joins where possible.</li>
+      </ul>
+      <div class="gotcha"><span class="ic">⚠</span><span>This is where you can tell your real story: the <b>11.58s → 1.25s (~89%)</b> dashboard win via stored-procedure tuning and Redis caching. Interviewers love a concrete optimization example.</span></div>`
+    },
+    { id:"normalization", title:"Normalization", q:"Explain 1NF, 2NF, 3NF and when to denormalize.",
+      html:`
+      <div class="ans"><b>Say this:</b> "Normalization organizes data to reduce redundancy. 1NF = atomic values, no repeating groups. 2NF = 1NF + no partial dependency on part of a composite key. 3NF = 2NF + no transitive dependency (non-key columns depend only on the key). We denormalize deliberately for read performance."</div>
+      <ul>
+        <li><b>1NF</b> — each column atomic; no repeating groups/arrays.</li>
+        <li><b>2NF</b> — no non-key column depends on only part of a composite key.</li>
+        <li><b>3NF</b> — no non-key column depends on another non-key column.</li>
+      </ul>
+      <div class="gotcha"><span class="ic">⚠</span><span><b>Denormalization</b> (duplicating data) trades storage + write complexity for faster reads — common in reporting/analytics. Know that it's a conscious trade-off, not "bad design".</span></div>`
+    },
+    { id:"acid", title:"ACID & isolation levels", q:"Explain ACID and the isolation levels.",
+      html:`
+      <div class="ans"><b>Say this:</b> "ACID = Atomicity (all-or-nothing), Consistency (valid state to valid state), Isolation (concurrent txns don't interfere), Durability (committed data survives crashes). Isolation levels trade consistency for concurrency."</div>
+      <table class="mini"><tr><th>Isolation level</th><th>Prevents</th></tr>
+      <tr><td><code>READ UNCOMMITTED</code></td><td>Nothing (allows dirty reads)</td></tr>
+      <tr><td><code>READ COMMITTED</code> (default)</td><td>Dirty reads</td></tr>
+      <tr><td><code>REPEATABLE READ</code></td><td>Dirty + non-repeatable reads</td></tr>
+      <tr><td><code>SERIALIZABLE</code></td><td>All, incl. phantom reads (most strict)</td></tr>
+      <tr><td><code>SNAPSHOT</code></td><td>Uses row versioning; readers don't block writers</td></tr></table>
+      <div class="gotcha"><span class="ic">⚠</span><span>Anomalies to name: <b>dirty read</b> (reading uncommitted data), <b>non-repeatable read</b> (same row changes between reads), <b>phantom read</b> (new rows appear in a range).</span></div>`
+    },
+    { id:"transactions", title:"Transactions, locking & deadlocks", q:"What is a deadlock and how do you handle it?",
+      html:`
+      <div class="ans"><b>Say this:</b> "A transaction is a unit of work that commits or rolls back as a whole. A deadlock is when two transactions each hold a lock the other needs — SQL Server detects it and kills one as the 'victim'. We avoid them by accessing tables in a consistent order, keeping transactions short, and using the right isolation level."</div>
+      <pre><code><span class="k">BEGIN TRAN</span>;
+   <span class="k">UPDATE</span> Accounts <span class="k">SET</span> Balance -= <span class="n">100</span> <span class="k">WHERE</span> Id = <span class="n">1</span>;
+   <span class="k">UPDATE</span> Accounts <span class="k">SET</span> Balance += <span class="n">100</span> <span class="k">WHERE</span> Id = <span class="n">2</span>;
+<span class="k">COMMIT</span>;   <span class="c">-- or ROLLBACK on error</span></code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>Deadlock prevention: (1) touch objects in the <b>same order</b> everywhere, (2) keep transactions <b>short</b>, (3) add proper indexes to reduce lock footprint, (4) retry the victim transaction.</span></div>`
+    },
+    { id:"procs", title:"Stored procedures vs functions vs views", q:"Difference between a stored proc, function, and view?",
+      html:`
+      <table class="mini"><tr><th></th><th>Can modify data?</th><th>Returns</th><th>Use in a query?</th></tr>
+      <tr><td><b>Stored Procedure</b></td><td>Yes</td><td>0+ result sets, out params</td><td>No (EXEC only)</td></tr>
+      <tr><td><b>Function</b></td><td>No (side-effect free)</td><td>A value / table</td><td>Yes (inline in SELECT)</td></tr>
+      <tr><td><b>View</b></td><td>No (usually)</td><td>A virtual table</td><td>Yes</td></tr></table>
+      <div class="ans"><b>Say this:</b> "Procs are for operations and can change data; functions return a value and are used inside queries but can't have side effects; views are saved SELECT statements you query like a table."</div>
+      <div class="gotcha"><span class="ic">⚠</span><span>Scalar functions called per-row can kill performance. Prefer <b>inline table-valued functions</b> or set-based logic. An <b>indexed (materialized) view</b> physically stores results for fast reads.</span></div>`
+    },
+    { id:"delete-truncate", title:"DELETE vs TRUNCATE vs DROP", q:"Differences between DELETE, TRUNCATE, DROP?",
+      html:`
+      <table class="mini"><tr><th></th><th>DELETE</th><th>TRUNCATE</th><th>DROP</th></tr>
+      <tr><td>Removes</td><td>Rows (with WHERE)</td><td>All rows</td><td>Entire table</td></tr>
+      <tr><td>Logging</td><td>Row-by-row (slow)</td><td>Minimal (fast)</td><td>—</td></tr>
+      <tr><td>WHERE clause</td><td>Yes</td><td>No</td><td>No</td></tr>
+      <tr><td>Resets identity</td><td>No</td><td>Yes</td><td>n/a</td></tr>
+      <tr><td>Rollback (in txn)</td><td>Yes</td><td>Yes*</td><td>Yes*</td></tr>
+      <tr><td>Fires triggers</td><td>Yes</td><td>No</td><td>No</td></tr></table>
+      <div class="gotcha"><span class="ic">⚠</span><span>DELETE is DML; TRUNCATE and DROP are DDL. *In SQL Server they <b>can</b> be rolled back inside an explicit transaction — a common point people get wrong.</span></div>`
+    },
+    { id:"union", title:"UNION vs UNION ALL", q:"UNION vs UNION ALL?",
+      html:`
+      <div class="ans"><b>Say this:</b> "<code>UNION</code> combines two result sets and removes duplicates (which requires a sort/distinct — slower). <code>UNION ALL</code> keeps everything including duplicates and is faster. Use UNION ALL unless you specifically need de-duplication."</div>
+      <pre><code><span class="k">SELECT</span> City <span class="k">FROM</span> Customers
+<span class="k">UNION ALL</span>                       <span class="c">-- keeps duplicates, faster</span>
+<span class="k">SELECT</span> City <span class="k">FROM</span> Suppliers;</code></pre>`
+    },
+    { id:"nth-salary", title:"Classic: Nth highest salary", q:"Find the 2nd (Nth) highest salary.",
+      html:`
+      <div class="ans"><b>Say this:</b> "The cleanest way is <code>DENSE_RANK</code> so ties are handled correctly."</div>
+      <pre><code><span class="c">-- Nth highest with DENSE_RANK (handles ties)</span>
+<span class="k">WITH</span> Ranked <span class="k">AS</span> (
+  <span class="k">SELECT</span> Salary, <span class="k">DENSE_RANK</span>() <span class="k">OVER</span>(<span class="k">ORDER BY</span> Salary <span class="k">DESC</span>) dr
+  <span class="k">FROM</span> Employees
+)
+<span class="k">SELECT</span> <span class="k">DISTINCT</span> Salary <span class="k">FROM</span> Ranked <span class="k">WHERE</span> dr = <span class="n">2</span>;   <span class="c">-- 2nd highest</span>
+
+<span class="c">-- Alternative (SQL Server): OFFSET/FETCH</span>
+<span class="k">SELECT</span> <span class="k">DISTINCT</span> Salary <span class="k">FROM</span> Employees
+<span class="k">ORDER BY</span> Salary <span class="k">DESC</span> <span class="k">OFFSET</span> <span class="n">1</span> <span class="k">ROWS FETCH NEXT</span> <span class="n">1</span> <span class="k">ROWS ONLY</span>;</code></pre>`
+    },
+    { id:"duplicates", title:"Classic: Find & remove duplicates", q:"How do you find and delete duplicate rows?",
+      html:`
+      <pre><code><span class="c">-- Find duplicates</span>
+<span class="k">SELECT</span> Email, <span class="k">COUNT</span>(*) <span class="k">FROM</span> Users
+<span class="k">GROUP BY</span> Email <span class="k">HAVING</span> <span class="k">COUNT</span>(*) &gt; <span class="n">1</span>;
+
+<span class="c">-- Delete duplicates, keep the lowest Id</span>
+<span class="k">WITH</span> D <span class="k">AS</span> (
+  <span class="k">SELECT</span> *, <span class="k">ROW_NUMBER</span>() <span class="k">OVER</span>(<span class="k">PARTITION BY</span> Email <span class="k">ORDER BY</span> Id) rn
+  <span class="k">FROM</span> Users
+)
+<span class="k">DELETE FROM</span> D <span class="k">WHERE</span> rn &gt; <span class="n">1</span>;</code></pre>`
+    },
+    { id:"keys", title:"Keys: primary, unique, foreign", q:"Primary key vs unique key vs foreign key?",
+      html:`
+      <table class="mini"><tr><th>Key</th><th>Meaning</th></tr>
+      <tr><td><b>Primary</b></td><td>Uniquely identifies a row; one per table; NOT NULL; usually clustered</td></tr>
+      <tr><td><b>Unique</b></td><td>Enforces uniqueness; allows one NULL; multiple allowed per table</td></tr>
+      <tr><td><b>Foreign</b></td><td>References a PK in another table; enforces referential integrity</td></tr></table>
+      <div class="gotcha"><span class="ic">⚠</span><span>A primary key = unique + not null (+ clustered by default in SQL Server). A unique constraint allows a single NULL value.</span></div>`
+    },
+    { id:"null", title:"NULL handling", q:"How do you handle NULLs? COALESCE vs ISNULL?",
+      html:`
+      <div class="ans"><b>Say this:</b> "NULL means 'unknown', not zero or empty. Compare with <code>IS NULL</code> / <code>IS NOT NULL</code> — never <code>= NULL</code>. <code>COALESCE</code> returns the first non-null of many args (ANSI standard); <code>ISNULL</code> is SQL-Server-specific and takes two args."</div>
+      <pre><code><span class="k">SELECT</span> <span class="k">COALESCE</span>(NickName, FirstName, <span class="s">'Guest'</span>) <span class="k">AS</span> DisplayName
+<span class="k">FROM</span> Users
+<span class="k">WHERE</span> DeletedAt <span class="k">IS NULL</span>;</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span><code>NULL = NULL</code> is <b>not true</b> (it's unknown). Aggregate functions like <code>COUNT(column)</code> ignore NULLs, but <code>COUNT(*)</code> counts all rows.</span></div>`
+    }
+  ];
+
+  const host=document.getElementById("topics"),toc=document.getElementById("tocList");
+  T.forEach((t,i)=>{const sec=document.createElement("section");sec.className="topic";sec.id=t.id;sec.innerHTML=`<h3><span class="idx">${String(i+1).padStart(2,'0')}</span>${t.title}</h3><p class="q">Q: ${t.q}</p>${t.html}`;host.appendChild(sec);const li=document.createElement("li");li.innerHTML=`<a href="#${t.id}">${t.title}</a>`;toc.appendChild(li);});
+  const countEl=document.getElementById("count"),noResult=document.getElementById("noresult");
+  function setCount(n){countEl.textContent=n+" topic"+(n===1?"":"s");}setCount(T.length);
+  document.getElementById("search").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();let s=0;document.querySelectorAll(".topic").forEach(sec=>{const m=!q||sec.textContent.toLowerCase().includes(q);sec.style.display=m?"":"none";if(m)s++;});setCount(s);noResult.style.display=s===0?"block":"none";});
+  const root=document.documentElement,tt=document.getElementById("themeToggle");
+  function cur(){return root.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}
+  tt.addEventListener("click",()=>root.setAttribute("data-theme",cur()==="dark"?"light":"dark"));
+</script>

@@ -1,0 +1,279 @@
+<style>
+  :root{
+    --bg:#EFF2F5;--surface:#FFFFFF;--surface-2:#E9EEF2;--code-bg:#0F1622;--code-text:#d6dee8;
+    --text:#0E1620;--heading:#060B12;--muted:#54626E;--border:#D6DDE4;
+    --accent:#0C8A84;--accent-strong:#0A716C;--accent-soft:rgba(12,138,132,.10);--accent-line:rgba(12,138,132,.28);
+    --kw:#c586c0;--str:#7ec699;--type:#4ec9b0;--num:#d19a66;--cmt:#6a7a8c;
+    --shadow:0 1px 2px rgba(14,22,32,.04),0 12px 34px -18px rgba(14,22,32,.22);
+    --mono:ui-monospace,"Cascadia Code","SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#0A0E15;--surface:#10161F;--surface-2:#161E2A;--code-bg:#060A11;--code-text:#cdd6e3;
+    --text:#DCE3EB;--heading:#F2F6FA;--muted:#8A97A5;--border:#1F2937;
+    --accent:#2AD3C9;--accent-strong:#46E0D6;--accent-soft:rgba(42,211,201,.12);--accent-line:rgba(42,211,201,.30);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -20px rgba(0,0,0,.7);}}
+  :root[data-theme="light"]{--bg:#EFF2F5;--surface:#FFFFFF;--surface-2:#E9EEF2;--code-bg:#0F1622;--code-text:#d6dee8;--text:#0E1620;--heading:#060B12;--muted:#54626E;--border:#D6DDE4;--accent:#0C8A84;--accent-strong:#0A716C;--accent-soft:rgba(12,138,132,.10);--accent-line:rgba(12,138,132,.28);--shadow:0 1px 2px rgba(14,22,32,.04),0 12px 34px -18px rgba(14,22,32,.22);}
+  :root[data-theme="dark"]{--bg:#0A0E15;--surface:#10161F;--surface-2:#161E2A;--code-bg:#060A11;--code-text:#cdd6e3;--text:#DCE3EB;--heading:#F2F6FA;--muted:#8A97A5;--border:#1F2937;--accent:#2AD3C9;--accent-strong:#46E0D6;--accent-soft:rgba(42,211,201,.12);--accent-line:rgba(42,211,201,.30);--shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -20px rgba(0,0,0,.7);}
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+  a{color:var(--accent);text-decoration:none;}
+  h1,h2,h3,h4{color:var(--heading);letter-spacing:-.02em;text-wrap:balance;}
+  code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:5px;color:var(--heading);}
+  pre{background:var(--code-bg);color:var(--code-text);border-radius:11px;padding:15px 17px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.6;margin:12px 0;border:1px solid rgba(255,255,255,.05);}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit;}
+  .k{color:var(--kw);} .s{color:var(--str);} .t{color:var(--type);} .n{color:var(--num);} .c{color:var(--cmt);font-style:italic;}
+  ::selection{background:var(--accent);color:var(--surface);}
+
+  header.top{position:sticky;top:0;z-index:60;backdrop-filter:saturate(1.4) blur(10px);background:color-mix(in srgb,var(--bg) 85%,transparent);border-bottom:1px solid var(--border);}
+  .top-inner{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:14px;}
+  .top .logo{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--heading);white-space:nowrap;}
+  .top .logo span{color:var(--accent);}
+  .search{flex:1;max-width:440px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px 12px;}
+  .search input{border:none;background:none;outline:none;color:var(--text);font-family:var(--sans);font-size:14px;width:100%;}
+  .search svg{width:15px;height:15px;color:var(--muted);flex:none;}
+  .count{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;margin-left:auto;}
+  .theme-toggle{border:1px solid var(--border);background:var(--surface);color:var(--muted);width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:14px;display:grid;place-items:center;flex:none;}
+  .theme-toggle:hover{color:var(--heading);border-color:var(--accent-line);}
+  @media (max-width:620px){.count{display:none;}}
+
+  .shell{max-width:1180px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:230px 1fr;gap:38px;align-items:start;}
+  @media (max-width:900px){.shell{grid-template-columns:1fr;}}
+  nav.toc{position:sticky;top:70px;align-self:start;padding:26px 0;max-height:calc(100vh - 80px);overflow-y:auto;}
+  @media (max-width:900px){nav.toc{display:none;}}
+  nav.toc .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;}
+  nav.toc ol{list-style:none;margin:0;padding:0;counter-reset:t;}
+  nav.toc li{counter-increment:t;}
+  nav.toc a{display:block;padding:5px 0 5px 26px;font-size:13.5px;color:var(--muted);border-left:2px solid transparent;position:relative;transition:color .15s,border-color .15s;}
+  nav.toc a::before{content:counter(t,decimal-leading-zero);position:absolute;left:0;font-family:var(--mono);font-size:10.5px;color:var(--accent);opacity:.7;top:7px;}
+  nav.toc a:hover{color:var(--heading);border-left-color:var(--accent-line);}
+
+  main.content{padding:30px 0 60px;min-width:0;}
+  .hero-c{margin-bottom:30px;}
+  .hero-c .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;}
+  .hero-c h1{font-size:clamp(26px,4vw,38px);margin:0 0 10px;font-weight:800;}
+  .hero-c p{color:var(--muted);margin:0;max-width:65ch;}
+
+  .topic{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow);scroll-margin-top:72px;}
+  .topic h3{margin:0 0 4px;font-size:19px;display:flex;align-items:baseline;gap:10px;}
+  .topic h3 .idx{font-family:var(--mono);font-size:13px;color:var(--accent);}
+  .topic .q{font-style:italic;color:var(--muted);font-size:14px;margin:0 0 14px;border-left:2px solid var(--accent-line);padding-left:12px;}
+  .topic p{margin:10px 0;}
+  .ans{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:10px;padding:12px 15px;margin:14px 0;font-size:14.5px;}
+  .ans b{color:var(--heading);}
+  .topic ul{margin:10px 0;padding-left:20px;}
+  .topic li{margin:5px 0;font-size:14.5px;}
+  .gotcha{display:flex;gap:10px;background:var(--surface-2);border-radius:10px;padding:11px 14px;margin:14px 0;font-size:13.8px;}
+  .gotcha .ic{color:var(--accent);flex:none;font-weight:700;}
+  table.mini{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;}
+  table.mini th,table.mini td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top;}
+  table.mini th{font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+  table.mini td code{white-space:nowrap;}
+  .noresult{text-align:center;color:var(--muted);padding:40px;display:none;}
+
+  footer{border-top:1px solid var(--border);padding:24px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:20px;}
+</style>
+
+<header class="top">
+  <div class="top-inner">
+    <span class="logo">oop<span>.</span>patterns</span>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search" type="text" placeholder="Search… (e.g. SOLID, singleton, strategy)" autocomplete="off">
+    </div>
+    <span class="count" id="count"></span>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">◐</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="toc"><p class="lbl">Topics</p><ol id="tocList"></ol></nav>
+  <main class="content">
+    <div class="hero-c">
+      <p class="eyebrow">Interview Reference · OOP, SOLID &amp; Design Patterns</p>
+      <h1>OOP &amp; Design Patterns — answered</h1>
+      <p>The design-sense round: the four pillars, all five SOLID principles, and the patterns you'll actually name-drop — each with a plain-English definition, a C# example, and when to use it.</p>
+    </div>
+    <div id="topics"></div>
+    <div class="noresult" id="noresult">No topics match your search.</div>
+  </main>
+</div>
+<footer>OOP &amp; Design Patterns cheat-sheet · built for Ankit Upadhyay · explain, don't memorize</footer>
+
+<script>
+  const T = [
+    { id:"pillars", title:"The 4 pillars of OOP", q:"What are the four pillars of OOP?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Abstraction — expose only what matters, hide the how. Encapsulation — bundle data with the methods that operate on it and control access. Inheritance — derive a class from a base to reuse behavior. Polymorphism — one interface, many implementations chosen at runtime."</div>
+      <table class="mini"><tr><th>Pillar</th><th>In one line</th></tr>
+      <tr><td><b>Abstraction</b></td><td>Hide complexity; expose a clean contract</td></tr>
+      <tr><td><b>Encapsulation</b></td><td>Protect state; access via methods/properties</td></tr>
+      <tr><td><b>Inheritance</b></td><td>Reuse via an "is-a" relationship</td></tr>
+      <tr><td><b>Polymorphism</b></td><td>Same call, different behavior per type</td></tr></table>`
+    },
+    { id:"abstraction-encap", title:"Abstraction vs Encapsulation", q:"What's the difference — people confuse these.",
+      html:`
+      <div class="ans"><b>Say this:</b> "Abstraction is about design — hiding <i>what's unnecessary</i> and exposing only the essential behavior (e.g. an interface). Encapsulation is about implementation — hiding <i>internal state</i> and protecting it behind access modifiers. Abstraction hides complexity; encapsulation hides data."</div>
+      <pre><code><span class="k">public class</span> <span class="t">BankAccount</span> {
+   <span class="k">private decimal</span> _balance;              <span class="c">// encapsulation: hidden state</span>
+   <span class="k">public void</span> Deposit(<span class="k">decimal</span> amt) {        <span class="c">// controlled access</span>
+      <span class="k">if</span> (amt &gt; <span class="n">0</span>) _balance += amt;
+   }
+   <span class="k">public decimal</span> Balance => _balance;      <span class="c">// read-only exposure</span>
+}</code></pre>`
+    },
+    { id:"srp", title:"S — Single Responsibility", q:"Explain the Single Responsibility Principle.",
+      html:`
+      <div class="ans"><b>Say this:</b> "A class should have one reason to change — one responsibility. If a class handles business logic <i>and</i> persistence <i>and</i> emailing, a change to any one risks breaking the others. Split them."</div>
+      <pre><code><span class="c">// BAD: does everything</span>
+<span class="k">class</span> <span class="t">Order</span> { <span class="k">void</span> Save(); <span class="k">void</span> SendEmail(); <span class="k">decimal</span> CalcTotal(); }
+
+<span class="c">// GOOD: one job each</span>
+<span class="k">class</span> <span class="t">Order</span> { <span class="k">decimal</span> CalcTotal(); }
+<span class="k">class</span> <span class="t">OrderRepository</span> { <span class="k">void</span> Save(<span class="t">Order</span> o); }
+<span class="k">class</span> <span class="t">EmailService</span> { <span class="k">void</span> Send(...); }</code></pre>`
+    },
+    { id:"ocp", title:"O — Open/Closed", q:"Explain the Open/Closed Principle.",
+      html:`
+      <div class="ans"><b>Say this:</b> "Software should be open for extension but closed for modification. You add new behavior by adding new code (new classes/strategies), not by editing existing, tested code — usually via abstractions/polymorphism."</div>
+      <pre><code><span class="c">// Add a new shape without touching AreaCalculator</span>
+<span class="k">interface</span> <span class="t">IShape</span> { <span class="k">double</span> Area(); }
+<span class="k">class</span> <span class="t">Circle</span> : <span class="t">IShape</span> { <span class="k">public double</span> Area() => <span class="n">3.14</span>*r*r; }
+<span class="k">class</span> <span class="t">Square</span> : <span class="t">IShape</span> { <span class="k">public double</span> Area() => s*s; }
+<span class="c">// AreaCalculator just calls shape.Area() — never changes</span></code></pre>`
+    },
+    { id:"lsp", title:"L — Liskov Substitution", q:"Explain the Liskov Substitution Principle.",
+      html:`
+      <div class="ans"><b>Say this:</b> "A subclass should be usable anywhere its base class is expected, without breaking behavior. If substituting a derived type changes correctness, the inheritance is wrong."</div>
+      <div class="gotcha"><span class="ic">⚠</span><span>Classic violation: <code>Square : Rectangle</code>. Setting width/height independently breaks a Square. If a subclass has to throw <code>NotSupportedException</code> for a base method, it's violating LSP — prefer composition.</span></div>`
+    },
+    { id:"isp", title:"I — Interface Segregation", q:"Explain the Interface Segregation Principle.",
+      html:`
+      <div class="ans"><b>Say this:</b> "Clients shouldn't be forced to depend on methods they don't use. Prefer several small, focused interfaces over one fat interface."</div>
+      <pre><code><span class="c">// BAD: forces robots to implement Eat()</span>
+<span class="k">interface</span> <span class="t">IWorker</span> { <span class="k">void</span> Work(); <span class="k">void</span> Eat(); }
+
+<span class="c">// GOOD: split</span>
+<span class="k">interface</span> <span class="t">IWorkable</span> { <span class="k">void</span> Work(); }
+<span class="k">interface</span> <span class="t">IFeedable</span> { <span class="k">void</span> Eat(); }</code></pre>`
+    },
+    { id:"dip", title:"D — Dependency Inversion", q:"Explain the Dependency Inversion Principle.",
+      html:`
+      <div class="ans"><b>Say this:</b> "High-level modules shouldn't depend on low-level modules — both should depend on abstractions. Depend on interfaces, not concrete classes. This is what DI containers enable."</div>
+      <pre><code><span class="c">// Depend on the abstraction, injected via constructor</span>
+<span class="k">class</span> <span class="t">OrderService</span> {
+   <span class="k">private readonly</span> <span class="t">IRepository</span> _repo;
+   <span class="k">public</span> OrderService(<span class="t">IRepository</span> repo) => _repo = repo;  <span class="c">// not "new SqlRepository()"</span>
+}</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>Don't confuse DIP (a principle: depend on abstractions) with DI (a technique: inject dependencies) or the IoC container (the tool). Interviewers like when you separate these.</span></div>`
+    },
+    { id:"other-principles", title:"Composition, DRY, KISS, YAGNI", q:"Composition over inheritance? DRY/KISS/YAGNI?",
+      html:`
+      <ul>
+        <li><b>Composition over inheritance</b> — build behavior by combining objects ("has-a") rather than deep inheritance trees ("is-a"); more flexible, avoids fragile hierarchies.</li>
+        <li><b>DRY</b> — Don't Repeat Yourself; extract shared logic.</li>
+        <li><b>KISS</b> — Keep It Simple; avoid needless complexity.</li>
+        <li><b>YAGNI</b> — You Aren't Gonna Need It; don't build for imagined future needs.</li>
+      </ul>`
+    },
+    { id:"singleton", title:"Singleton", q:"How do you implement a thread-safe Singleton?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Singleton ensures a class has exactly one instance with a global access point — used for caches, config, loggers. The cleanest thread-safe version in C# uses <code>Lazy&lt;T&gt;</code>."</div>
+      <pre><code><span class="k">public sealed class</span> <span class="t">Config</span> {
+   <span class="k">private static readonly</span> <span class="t">Lazy</span>&lt;<span class="t">Config</span>&gt; _inst = <span class="k">new</span>(() => <span class="k">new</span> <span class="t">Config</span>());
+   <span class="k">public static</span> <span class="t">Config</span> Instance => _inst.Value;
+   <span class="k">private</span> Config() { }   <span class="c">// private ctor</span>
+}</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>In modern apps, prefer registering as a DI <b>singleton</b> (<code>AddSingleton</code>) — it's testable and avoids the global-state downsides of the classic pattern.</span></div>`
+    },
+    { id:"factory", title:"Factory & Abstract Factory", q:"What problem does the Factory pattern solve?",
+      html:`
+      <div class="ans"><b>Say this:</b> "A Factory encapsulates object creation so the caller doesn't need to know the concrete class — you ask the factory for a product by some criteria. Abstract Factory creates families of related objects."</div>
+      <pre><code><span class="k">interface</span> <span class="t">IPayment</span> { <span class="k">void</span> Pay(); }
+<span class="k">static class</span> <span class="t">PaymentFactory</span> {
+   <span class="k">public static</span> <span class="t">IPayment</span> Create(<span class="k">string</span> type) => type <span class="k">switch</span> {
+      <span class="s">"card"</span> => <span class="k">new</span> <span class="t">CardPayment</span>(),
+      <span class="s">"upi"</span>  => <span class="k">new</span> <span class="t">UpiPayment</span>(),
+      _      => <span class="k">throw new</span> <span class="t">ArgumentException</span>()
+   };
+}</code></pre>`
+    },
+    { id:"repository", title:"Repository & Unit of Work", q:"Why use Repository and Unit of Work with EF Core?",
+      html:`
+      <div class="ans"><b>Say this:</b> "The Repository pattern abstracts data access behind an interface so business logic doesn't depend on EF directly — easier to test and swap. Unit of Work groups multiple repository operations into a single transaction (one <code>SaveChanges</code>)."</div>
+      <pre><code><span class="k">interface</span> <span class="t">IRepository</span>&lt;T&gt; {
+   <span class="t">Task</span>&lt;T&gt; GetAsync(<span class="k">int</span> id);
+   <span class="t">Task</span> AddAsync(T entity);
+}
+<span class="k">interface</span> <span class="t">IUnitOfWork</span> { <span class="t">Task</span>&lt;<span class="k">int</span>&gt; SaveChangesAsync(); }</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>Balanced view: EF's <code>DbContext</code> is <i>already</i> a Unit of Work and <code>DbSet</code> is <i>already</i> a repository. Adding another layer is a common debate — mention you know the trade-off (testability/abstraction vs. extra indirection).</span></div>`
+    },
+    { id:"strategy", title:"Strategy", q:"Explain the Strategy pattern and where you'd use it.",
+      html:`
+      <div class="ans"><b>Say this:</b> "Strategy defines a family of interchangeable algorithms behind a common interface and lets you swap them at runtime. It's the OOP way to avoid big if/switch blocks — e.g. different shipping-cost or discount calculations."</div>
+      <pre><code><span class="k">interface</span> <span class="t">IDiscount</span> { <span class="k">decimal</span> Apply(<span class="k">decimal</span> total); }
+<span class="k">class</span> <span class="t">NoDiscount</span> : <span class="t">IDiscount</span> { <span class="k">public decimal</span> Apply(<span class="k">decimal</span> t) => t; }
+<span class="k">class</span> <span class="t">TenPct</span> : <span class="t">IDiscount</span> { <span class="k">public decimal</span> Apply(<span class="k">decimal</span> t) => t*<span class="n">0.9m</span>; }
+
+<span class="k">class</span> <span class="t">Checkout</span> {
+   <span class="k">private readonly</span> <span class="t">IDiscount</span> _d;
+   <span class="k">public</span> Checkout(<span class="t">IDiscount</span> d) => _d = d;   <span class="c">// inject the strategy</span>
+}</code></pre>`
+    },
+    { id:"observer", title:"Observer", q:"What is the Observer pattern?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Observer defines a one-to-many dependency: when one object (subject) changes state, all its subscribers are notified automatically. In C#, events and delegates are the built-in implementation."</div>
+      <pre><code><span class="k">public event</span> <span class="t">Action</span>&lt;<span class="t">Order</span>&gt; OrderPlaced;   <span class="c">// subject</span>
+OrderPlaced += o => emailSvc.Send(o);        <span class="c">// observer subscribes</span>
+OrderPlaced += o => inventory.Reduce(o);
+OrderPlaced?.Invoke(order);                  <span class="c">// notify all</span></code></pre>`
+    },
+    { id:"decorator", title:"Decorator", q:"What is the Decorator pattern?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Decorator wraps an object to add behavior dynamically without changing the original class — each decorator implements the same interface and delegates to the wrapped instance. Great for layering concerns like caching or logging around a service."</div>
+      <pre><code><span class="k">class</span> <span class="t">CachingRepo</span> : <span class="t">IRepository</span> {
+   <span class="k">private readonly</span> <span class="t">IRepository</span> _inner;
+   <span class="k">public</span> CachingRepo(<span class="t">IRepository</span> inner) => _inner = inner;
+   <span class="k">public</span> T Get(<span class="k">int</span> id) => cache.GetOrAdd(id, () => _inner.Get(id));  <span class="c">// adds caching</span>
+}</code></pre>`
+    },
+    { id:"adapter", title:"Adapter", q:"What is the Adapter pattern?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Adapter converts one interface into another the client expects — a wrapper that lets incompatible classes work together. Common when integrating a third-party or legacy library."</div>
+      <pre><code><span class="c">// Client wants IMessenger; third-party gives TwilioClient</span>
+<span class="k">class</span> <span class="t">TwilioAdapter</span> : <span class="t">IMessenger</span> {
+   <span class="k">private readonly</span> <span class="t">TwilioClient</span> _twilio;
+   <span class="k">public void</span> Send(<span class="k">string</span> msg) => _twilio.SendSms(msg);  <span class="c">// adapts</span>
+}</code></pre>`
+    },
+    { id:"builder", title:"Builder", q:"What is the Builder pattern?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Builder constructs a complex object step by step, separating construction from representation. Useful when an object has many optional parameters — avoids telescoping constructors. ASP.NET Core's <code>WebApplicationBuilder</code> and <code>StringBuilder</code> are examples."</div>
+      <pre><code><span class="k">var</span> report = <span class="k">new</span> <span class="t">ReportBuilder</span>()
+   .WithTitle(<span class="s">"Sales"</span>)
+   .WithFilter(<span class="s">"2024"</span>)
+   .WithGrouping(<span class="s">"Region"</span>)
+   .Build();   <span class="c">// fluent, readable</span></code></pre>`
+    },
+    { id:"cqrs", title:"Mediator & CQRS", q:"What are Mediator and CQRS?",
+      html:`
+      <div class="ans"><b>Say this:</b> "Mediator centralizes communication so components don't reference each other directly — they send messages through a mediator (e.g. the MediatR library). CQRS separates reads (Queries) from writes (Commands), often paired with Mediator for clean, testable handlers."</div>
+      <pre><code><span class="c">// CQRS + MediatR</span>
+<span class="k">public record</span> <span class="t">GetOrderQuery</span>(<span class="k">int</span> Id) : <span class="t">IRequest</span>&lt;<span class="t">OrderDto</span>&gt;;
+<span class="k">public class</span> <span class="t">GetOrderHandler</span> : <span class="t">IRequestHandler</span>&lt;<span class="t">GetOrderQuery</span>, <span class="t">OrderDto</span>&gt; {
+   <span class="k">public</span> <span class="t">Task</span>&lt;<span class="t">OrderDto</span>&gt; Handle(<span class="t">GetOrderQuery</span> q, ...) { <span class="c">/*...*/</span> }
+}</code></pre>
+      <div class="gotcha"><span class="ic">⚠</span><span>Know the three pattern categories: <b>Creational</b> (Singleton, Factory, Builder), <b>Structural</b> (Adapter, Decorator), <b>Behavioral</b> (Strategy, Observer, Mediator).</span></div>`
+    }
+  ];
+
+  const host=document.getElementById("topics"),toc=document.getElementById("tocList");
+  T.forEach((t,i)=>{const sec=document.createElement("section");sec.className="topic";sec.id=t.id;sec.innerHTML=`<h3><span class="idx">${String(i+1).padStart(2,'0')}</span>${t.title}</h3><p class="q">Q: ${t.q}</p>${t.html}`;host.appendChild(sec);const li=document.createElement("li");li.innerHTML=`<a href="#${t.id}">${t.title}</a>`;toc.appendChild(li);});
+  const countEl=document.getElementById("count"),noResult=document.getElementById("noresult");
+  function setCount(n){countEl.textContent=n+" topic"+(n===1?"":"s");}setCount(T.length);
+  document.getElementById("search").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();let s=0;document.querySelectorAll(".topic").forEach(sec=>{const m=!q||sec.textContent.toLowerCase().includes(q);sec.style.display=m?"":"none";if(m)s++;});setCount(s);noResult.style.display=s===0?"block":"none";});
+  const root=document.documentElement,tt=document.getElementById("themeToggle");
+  function cur(){return root.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}
+  tt.addEventListener("click",()=>root.setAttribute("data-theme",cur()==="dark"?"light":"dark"));
+</script>
